@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Nexus | CodeHub</title>
+    
+    <!-- Premium Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.5);
+            --accent: #06b6d4;
+            --bg-dark: #070a13;
+            --card-bg: rgba(15, 23, 42, 0.8);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 2px 2px, rgba(255,255,255,0.05) 1px, transparent 0);
+            background-size: 40px 40px;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-main);
+            overflow: hidden;
+        }
+
+        /* Animated Background Blobs */
+        .blob {
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: var(--primary-glow);
+            filter: blur(120px);
+            border-radius: 50%;
+            z-index: -1;
+            animation: move 20s infinite alternate;
+        }
+
+        @keyframes move {
+            from { transform: translate(-20%, -20%); }
+            to { transform: translate(20%, 20%); }
+        }
+
+        /* Main Container */
+        .nexus-wrapper {
+            display: flex;
+            width: 1000px;
+            height: 650px;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 40px;
+            overflow: hidden;
+            box-shadow: 0 50px 100px -20px rgba(0,0,0,0.7);
+        }
+
+        /* Left Side: Info/Theme */
+        .info-panel {
+            flex: 1;
+            padding: 60px;
+            background: linear-gradient(180deg, rgba(99, 102, 241, 0.1) 0%, transparent 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border-right: 1px solid var(--glass-border);
+        }
+
+        .brand-logo {
+            font-family: 'Fira Code', monospace;
+            font-size: 1.5rem;
+            color: var(--primary);
+            font-weight: 700;
+            margin-bottom: 40px;
+        }
+
+        .info-panel h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            background: linear-gradient(to bottom right, #fff, #64748b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .feature-list {
+            list-style: none;
+            margin-top: 30px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            color: var(--text-dim);
+            font-size: 0.95rem;
+        }
+
+        .feature-item i {
+            color: var(--accent);
+            font-size: 1.2rem;
+        }
+
+        /* Right Side: Login Form */
+        .form-panel {
+            flex: 1;
+            padding: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+
+        .staff-badge {
+            position: absolute;
+            top: 40px;
+            right: 40px;
+            padding: 6px 14px;
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            border-radius: 100px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-header h2 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .form-header p {
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            margin-bottom: 30px;
+        }
+
+        /* Input Styling */
+        .input-box {
+            margin-bottom: 20px;
+        }
+
+        .input-box label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        input {
+            width: 100%;
+            padding: 16px;
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            color: white;
+            font-family: inherit;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(255,255,255,0.07);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 18px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.2);
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 30px rgba(99, 102, 241, 0.4);
+            background: #4f46e5;
+        }
+
+        /* Portal Switcher */
+        .portal-links {
+            margin-top: 40px;
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        .portal-btn {
+            text-decoration: none;
+            color: var(--text-dim);
+            font-size: 0.8rem;
+            padding: 10px 15px;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            transition: 0.3s;
+        }
+
+        .portal-btn:hover {
+            background: rgba(255,255,255,0.05);
+            color: var(--text-main);
+            border-color: var(--text-dim);
+        }
+
+        /* Errors */
+        .err-msg {
+            background: rgba(239, 68, 68, 0.1);
+            color: #f87171;
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            margin-bottom: 20px;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        @media (max-width: 950px) {
+            .nexus-wrapper { width: 95%; flex-direction: column; height: auto; }
+            .info-panel { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="blob"></div>
+
+    <div class="nexus-wrapper">
+        <!-- Intro Side -->
+        <div class="info-panel">
+            <div class="brand-logo">&lt;Code/Hub&gt;</div>
+            <h1>Faculty <br> Command Center.</h1>
+            <p style="color: var(--text-dim); margin-top: 10px;">The next-gen interface for academic oversight and curriculum deployment.</p>
+            
+            <ul class="feature-list">
+                <li class="feature-item"><span>🚀</span> Quick Grade Synchronization</li>
+                <li class="feature-item"><span>📊</span> Student Performance Analytics</li>
+                <li class="feature-item"><span>🔒</span> Encrypted Faculty Comms</li>
+                <li class="feature-item"><span>📅</span> Automated Lab Scheduling</li>
+            </ul>
+        </div>
+
+        <!-- Form Side -->
+        <div class="form-panel">
+            <div class="staff-badge">Node: Faculty</div>
+            
+            <div class="form-header">
+                <h2>Nexus Login</h2>
+                <p>Verify your credentials to initialize session.</p>
+            </div>
+
+            {% if error %}
+            <div class="err-msg">
+                ⚠️ {{ error }}
+            </div>
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+                
+                <div class="input-box">
+                    <label>Faculty Identity (Username)</label>
+                    <input type="text" name="username" placeholder="e.g. arch_staff_01" required>
+                </div>
+
+                <div class="input-box">
+                    <label>Access Key (Password)</label>
+                    <input type="password" name="password" placeholder="••••••••••••" required>
+                </div>
+
+                <button type="submit" class="btn-login">Authorize Access</button>
+            </form>
+
+            <div class="portal-links">
+                <a href="{% url 'admin_login' %}" class="portal-btn">Admin Portal</a>
+                <a href="{% url 'student_login' %}" class="portal-btn">Student Portal</a>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

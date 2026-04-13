@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Results | {{ mcq_set.title }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { 
+            --primary: #7D1C4A; 
+            --bg: #ffffff; 
+            --success: #10b981; 
+            --danger: #ef4444; 
+            --border: #F4CCE9; 
+            --text-main: #56021F;
+            --text-muted: #D17D98;
+            --blush: #F4CCE9;
+            --card-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text-main); padding: 40px 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        
+        /* --- SCORE CARD --- */
+        .score-card {
+            background: white; padding: 40px; border-radius: 10px; text-align: center;
+            border: 1px solid var(--border); box-shadow: var(--card-shadow);
+            margin-bottom: 40px;
+        }
+        .score-circle {
+            width: 120px; height: 120px; border-radius: 50%; background: var(--blush);
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 20px; font-size: 2.5rem; font-weight: 800; color: var(--primary);
+            border: 4px solid var(--primary);
+        }
+        .score-card h2 { font-size: 1.8rem; font-weight: 800; margin-bottom: 10px; }
+        .score-card p { color: var(--text-muted); font-weight: 600; }
+
+        /* --- REVIEW SECTION --- */
+        .review-title { font-size: 1.2rem; font-weight: 800; margin-bottom: 20px; color: var(--primary); }
+        .q-card {
+            background: white; padding: 25px; border-radius: 10px; border: 1px solid var(--border);
+            margin-bottom: 15px; box-shadow: var(--card-shadow);
+        }
+        .q-text { font-weight: 700; margin-bottom: 15px; font-size: 1rem; }
+        .ans-row { 
+            padding: 12px 15px; border-radius: 10px; font-size: 0.9rem; font-weight: 600; 
+            margin-bottom: 5px; background: var(--blush); border: 1px solid var(--border);
+        }
+        .correct { background: #dcfce7; border-color: var(--success); color: #166534; }
+        .correct::after { content: ' ✓ Correct Answer'; float: right; font-size: 0.7rem; text-transform: uppercase; }
+
+        .btn-home {
+            display: inline-block; margin-top: 30px; padding: 12px 30px; background: var(--primary);
+            color: white; text-decoration: none; border-radius: 10px; font-weight: 700;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container { padding: 20px; }
+            .score-card { padding: 20px; }
+            .q-card { padding: 15px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="score-card">
+            <div class="score-circle">{{ submission.score }}</div>
+            <h2>Assessment Completed!</h2>
+            <p>You scored {{ submission.score }} out of {{ submission.total_questions }} on "{{ mcq_set.title }}"</p>
+            <a href="{% url 'student_dashboard' %}" class="btn-home">Return to Dashboard</a>
+        </div>
+
+        <h3 class="review-title">Correction Guide</h3>
+        {% for q in questions %}
+        <div class="q-card">
+            <div class="q-text">{{ forloop.counter }}. {{ q.question_text }}</div>
+            <div class="ans-row {% if q.correct_option == 1 %}correct{% endif %}">1. {{ q.option_1 }}</div>
+            <div class="ans-row {% if q.correct_option == 2 %}correct{% endif %}">2. {{ q.option_2 }}</div>
+            <div class="ans-row {% if q.correct_option == 3 %}correct{% endif %}">3. {{ q.option_3 }}</div>
+            <div class="ans-row {% if q.correct_option == 4 %}correct{% endif %}">4. {{ q.option_4 }}</div>
+        </div>
+        {% endfor %}
+    </div>
+</body>
+</html>

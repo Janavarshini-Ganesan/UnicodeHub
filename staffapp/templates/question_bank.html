@@ -1,0 +1,192 @@
+{% extends 'base_staff.html' %}
+{% load static %}
+
+{% block content %}
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Reuse the styles from your main dashboard -->
+    <style>
+        :root {
+    --primary: #003366;
+    --secondary: #10b981;
+
+    --bg-light: #f8fafc;
+    --sidebar-bg: #003366;
+    --card-bg: #effafe;
+    --border-light: #e2e8f0;
+
+    --text-main: #1e293b;
+    --text-dim: #64748b;
+
+    --amber: #f59e0b;
+    --rose: #ef4444;
+}
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+         
+        .header-area { 
+            background:white; padding: 30px 40px; border-radius: 30px; border: 1px solid var(--border-light); 
+            display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; backdrop-filter: blur(10px);
+        }
+
+        .btn-action {
+            background: var(--primary); color: white; padding: 12px 24px; border-radius: 14px;
+            text-decoration: none; font-weight: 700; font-size: 0.85rem; transition: 0.3s;
+            display: inline-flex; align-items: center; gap: 8px;
+        }
+        .btn-action:hover { transform: translateY(-2px); box-shadow: 0 10px 20px var(--primary-glow); }
+
+        /* FILTERS */
+.filter-panel {
+    background: #effafe;
+    padding: 20px 25px;
+    border-radius: 16px;
+    border: 1px solid var(--border-light);
+    margin-bottom: 25px;
+    display: flex;
+    gap: 15px;
+    align-items: flex-end;
+}
+        .filter-group { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+        .filter-group label { font-size: 0.65rem; font-weight: 800; color: var(--primary); text-transform: uppercase; }
+.filter-input {
+    background: #ffffff;
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: #000;
+}
+
+.btn-filter { background: white; color: var(--bg-dark); border: none; padding: 11px 20px; border-radius: 12px; font-weight: 800; cursor: pointer; transition: 0.3s; }
+
+        /* TABLE */
+.registry-card {
+    background: #effafe;
+    border-radius: 20px;
+    border: 1px solid var(--border-light);
+    overflow: hidden;
+}
+
+table { width: 100%; border-collapse: collapse; }
+        th { background:#003366; color: white; padding: 20px 30px; text-align: center; font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase; }
+        td { padding: 25px 30px; border-bottom: 1px solid var(--glass-border); font-size: 0.9rem; text-align: center; }
+        
+        .cat-badge { padding: 4px 10px; border-radius: 8px; font-size: 0.65rem; font-weight: 900; text-transform: uppercase; border: 1px solid transparent; }
+        .cat-lab { background: rgba(16, 185, 129, 0.1); color: var(--secondary); border-color: rgba(16, 185, 129, 0.2); }
+        .cat-sem { background: rgba(99, 102, 241, 0.1); color: var(--primary); border-color: rgba(99, 102, 241, 0.2); }
+        .cat-mod { background: rgba(245, 158, 11, 0.1); color: var(--amber); border-color: rgba(245, 158, 11, 0.2); }
+
+        .action-group { display: flex; gap: 8px; }
+        .btn-icon { padding: 8px 14px; border-radius: 12px; font-size: 0.7rem; text-decoration: none; transition: 0.3s; border: 1px solid rgba(255,255,255,0.1); }
+        .btn-edit { color: var(--amber); }
+        .btn-test { color: #818cf8; }
+        .btn-delete { color: #fb7185; }
+        .btn-delete:hover { background: var(--rose); color: white; }
+    
+
+    </style>
+
+
+        <div class="header-area">
+            <div>
+                <p style="color: var(--primary); font-weight: 800; text-transform: uppercase; font-size: 0.7rem;">Repository</p>
+                <h2>Challenge Question Bank</h2>
+            </div>
+            <a href="{% url 'add_question' %}" class="btn-action">
+                <span>➕</span> Create New Challenge
+            </a>
+        </div>
+
+        <!-- Filter Panel -->
+<form method="GET" action="" class="filter-panel">
+
+    <!-- Category -->
+    <div class="filter-group">
+        <label>Category</label>
+        <select name="cat" class="filter-input">
+            <option value="">All Types</option>
+            <option value="LAB" {% if filters.cat == 'LAB' %}selected{% endif %}>Lab Task</option>
+            <option value="SEM" {% if filters.cat == 'SEM' %}selected{% endif %}>Semester Exam</option>
+            <option value="MOD" {% if filters.cat == 'MOD' %}selected{% endif %}>Model Exam</option>
+        </select>
+    </div>
+
+    <!-- Batch Dropdown -->
+    <div class="filter-group">
+        <label>Batch</label>
+        <select name="batch" class="filter-input">
+            <option value="">All Batches</option>
+            <option value="2022-2026" {% if filters.batch == '2022-2026' %}selected{% endif %}>2022-2026</option>
+            <option value="2023-2027" {% if filters.batch == '2023-2027' %}selected{% endif %}>2023-2027</option>
+            <option value="2024-2028" {% if filters.batch == '2024-2028' %}selected{% endif %}>2024-2028</option>
+            <option value="2025-2029" {% if filters.batch == '2025-2029' %}selected{% endif %}>2025-2029</option>
+        </select>
+    </div>
+
+    <!-- Section Dropdown -->
+    <div class="filter-group">
+        <label>Section</label>
+        <select name="sec" class="filter-input">
+            <option value="">All Sections</option>
+            <option value="A" {% if filters.sec == 'A' %}selected{% endif %}>A</option>
+            <option value="B" {% if filters.sec == 'B' %}selected{% endif %}>B</option>
+            <option value="C" {% if filters.sec == 'C' %}selected{% endif %}>C</option>
+        </select>
+    </div>
+
+    <!-- Buttons -->
+    <button type="submit" class="btn-filter">Apply Logic</button>
+
+    <a href="{% url 'question_bank' %}" 
+       style="color: var(--rose); font-size: 0.7rem; font-weight: 800; text-decoration: none; margin-bottom: 12px;">
+       RESET
+    </a>
+
+</form>
+
+        <!-- Question Table -->
+        <div class="registry-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Batch</th>
+                        <th>Submissions</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in submission_summary %}
+                    <tr>
+                        <td><b style="color: var(--primary);">#</b> {{ item.question.title }}</td>
+                        <td>
+                            {% if item.question.category == 'LAB' %}
+                                <span class="cat-badge cat-lab">Lab Task</span>
+                            {% elif item.question.category == 'SEM' %}
+                                <span class="cat-badge cat-sem">Semester</span>
+                            {% else %}
+                                <span class="cat-badge cat-mod">Model</span>
+                            {% endif %}
+                        </td>
+                        <td><span style="color: var(--text-dim);">Batch {{ item.question.target_batch }}</span></td>
+                        <td><b style="color: var(--secondary);">{{ item.passed_count }}</b> / {{ item.total_submissions }} Passed</td>
+                        <td>
+                            <div class="action-group">
+                                <a href="{% url 'edit_question' item.question.id %}" class="btn-icon btn-edit" title="Edit">✏️Edit</a>
+                                <a href="{% url 'manage_test_cases' item.question.id %}" class="btn-icon btn-test" title="Tests">⚙️Testcase</a>
+                                <a href="{% url 'delete_question' item.question.id %}" class="btn-icon btn-delete" onclick="return confirm('Delete this challenge?')">🗑️Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" style="text-align: center; color: var(--text-dim); padding: 50px;">No challenges found in the repository.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+{% endblock %}

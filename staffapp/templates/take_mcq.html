@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCQ Assessment | {{ mcq_set.title }}</title>
+    
+    <!-- Premium Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #7D1C4A;
+            --primary-soft: #F4CCE9;
+            --bg-body: #ffffff;
+            --text-main: #56021F;
+            --text-muted: #D17D98;
+            --white: #ffffff;
+            --border: #F4CCE9;
+            --card-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            --success: #10b981;
+            --sidebar-bg: #56021F;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: var(--bg-body); color: var(--text-main); line-height: 1.6; }
+
+        /* --- NAVIGATION --- */
+        nav {
+            background: var(--sidebar-bg);
+            padding: 20px 40px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .brand { font-family: 'Fira Code', monospace; font-weight: 800; font-size: 1.2rem; color: white; }
+        .timer-box { background: var(--primary-soft); color: var(--primary); padding: 8px 16px; border-radius: 10px; font-weight: 700; }
+
+        .container { max-width: 900px; margin: 40px auto; padding: 0 20px; padding-bottom: 100px; }
+
+        .assessment-header { margin-bottom: 30px; }
+        .assessment-header h1 { font-size: 1.8rem; font-weight: 800; margin-bottom: 5px; }
+        .assessment-header p { color: var(--text-muted); font-weight: 600; }
+
+        /* --- QUESTION CARDS --- */
+        .q-card {
+            background: var(--white);
+            padding: 35px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            box-shadow: var(--card-shadow);
+            margin-bottom: 25px;
+            transition: 0.3s;
+        }
+        .q-card:hover { border-color: var(--primary); }
+
+        .q-meta { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+        .q-num { background: var(--primary-soft); color: var(--primary); padding: 4px 12px; border-radius: 10px; font-weight: 800; font-size: 0.8rem; }
+
+        .q-text { font-size: 1.1rem; font-weight: 700; color: var(--text-main); margin-bottom: 25px; }
+
+        /* --- OPTIONS STYLING --- */
+        .options-list { display: flex; flex-direction: column; gap: 12px; }
+        
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 16px 20px;
+            background: var(--primary-soft);
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        .option-label:hover { background: #e9d5e0; border-color: var(--primary); }
+
+        /* Hide Default Radio */
+        input[type="radio"] { display: none; }
+
+        /* Selected State */
+        input[type="radio"]:checked + .option-label {
+            background: var(--primary-soft);
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .opt-indicator {
+            width: 22px;
+            height: 22px;
+            border: 2px solid var(--border);
+            border-radius: 50%;
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            background: var(--white);
+        }
+
+        input[type="radio"]:checked + .option-label .opt-indicator {
+            border-color: var(--primary);
+            background: var(--primary);
+        }
+
+        input[type="radio"]:checked + .option-label .opt-indicator::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+        }
+
+        /* --- FOOTER ACTIONS --- */
+        .footer-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--white);
+            padding: 20px 40px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 -10px 25px rgba(0,0,0,0.03);
+        }
+
+        .btn-submit {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            border-radius: 10px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(125, 28, 74, 0.3); }
+
+        .progress-text { font-weight: 700; color: var(--text-muted); font-size: 0.9rem; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            nav { padding: 15px 20px; flex-direction: column; gap: 10px; }
+            .container { padding: 20px; }
+            .q-card { padding: 20px; }
+            .footer-bar { padding: 15px 20px; flex-direction: column; gap: 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="brand">&lt;U/H&gt; QUIZ</div>
+        <div style="display: flex; align-items: center; gap: 20px;">
+            <span style="font-size: 0.8rem; opacity: 0.8;">Student: {{ student.name }}</span>
+            <div class="timer-box" id="timer">Live Assessment</div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="assessment-header">
+            <h1>{{ mcq_set.title }}</h1>
+            <p>Assessment includes exactly {{ questions.count }} questions. All are mandatory.</p>
+        </div>
+
+        <form id="quizForm" method="POST">
+            {% csrf_token %}
+            
+            {% for q in questions %}
+            <div class="q-card">
+                <div class="q-meta">
+                    <span class="q-num">Question {{ forloop.counter }}</span>
+                </div>
+                <div class="q-text">{{ q.question_text }}</div>
+                
+                <div class="options-list">
+                    <!-- Option 1 -->
+                    <label>
+                        <input type="radio" name="q_{{ q.id }}" value="1" required>
+                        <div class="option-label">
+                            <div class="opt-indicator"></div>
+                            {{ q.option_1 }}
+                        </div>
+                    </label>
+
+                    <!-- Option 2 -->
+                    <label>
+                        <input type="radio" name="q_{{ q.id }}" value="2">
+                        <div class="option-label">
+                            <div class="opt-indicator"></div>
+                            {{ q.option_2 }}
+                        </div>
+                    </label>
+
+                    <!-- Option 3 -->
+                    <label>
+                        <input type="radio" name="q_{{ q.id }}" value="3">
+                        <div class="option-label">
+                            <div class="opt-indicator"></div>
+                            {{ q.option_3 }}
+                        </div>
+                    </label>
+
+                    <!-- Option 4 -->
+                    <label>
+                        <input type="radio" name="q_{{ q.id }}" value="4">
+                        <div class="option-label">
+                            <div class="opt-indicator"></div>
+                            {{ q.option_4 }}
+                        </div>
+                    </label>
+                </div>
+            </div>
+            {% endfor %}
+
+            <div class="footer-bar">
+                <div class="progress-text">Answer all questions to finish the submission.</div>
+                <button type="submit" class="btn-submit" onclick="return confirm('Are you sure you want to submit your quiz?')">
+                    Final Submission →
+                </button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Simple script to track how many questions have been answered
+        const radios = document.querySelectorAll('input[type="radio"]');
+        const progressText = document.querySelector('.progress-text');
+        const totalQs = {{ questions.count }};
+
+        function updateProgress() {
+            const answeredCount = new Set([...radios].filter(r => r.checked).map(r => r.name)).size;
+            progressText.innerText = `Progress: ${answeredCount} of ${totalQs} answered`;
+            
+            if(answeredCount === totalQs) {
+                progressText.style.color = '#10b981';
+                progressText.innerText = "✓ All questions answered. Ready to submit.";
+            }
+        }
+
+        radios.forEach(r => r.addEventListener('change', updateProgress));
+    </script>
+
+</body>
+</html>

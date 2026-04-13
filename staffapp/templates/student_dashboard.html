@@ -1,0 +1,422 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Terminal | CodeHub</title>
+    
+    <!-- Premium Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        :root {
+            --sidebar-bg: #56021F;
+            --bg-body: #ffffff;
+            --card-bg: #ffffff;
+            --card-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            --primary: #7D1C4A;
+            --primary-glow: rgba(125, 28, 74, 0.2);
+            --secondary: #1f2937;
+            --text-main: #56021F;
+            --text-dim: #D17D98;
+            --border: #F4CCE9;
+            --blush: #F4CCE9;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-color: var(--bg-body); 
+            color: var(--text-main); 
+            display: flex; 
+            min-height: 100vh;
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar { 
+            width: 260px; 
+            background: var(--sidebar-bg); 
+            padding: 40px 20px; 
+            display: flex; 
+            flex-direction: column; 
+            position: fixed; 
+            height: 100vh; 
+            z-index: 100; 
+            color: white;
+        }
+        .mobile-logos {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 50px;
+        }
+        .brand-logo {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+        }
+        
+        .nav-menu { flex: 1; }
+        .nav-item { 
+            display: flex; 
+            align-items: center; 
+            gap: 12px; 
+            padding: 14px 18px; 
+            color: rgba(255,255,255,0.7); 
+            text-decoration: none; 
+            border-radius: 10px; 
+            margin-bottom: 8px; 
+            font-weight: 600; 
+            font-size: 0.9rem; 
+            transition: 0.3s; 
+            cursor: pointer; 
+            border: 1px solid transparent; 
+            background: transparent; 
+            width: 100%; 
+            text-align: left; 
+        }
+        .nav-item:hover { background: rgba(255, 255, 255, 0.1); color: white; }
+        .nav-item.active { 
+            background: var(--primary); 
+            color: white; 
+            box-shadow: var(--card-shadow);
+        }
+        .logout-btn { margin-top: auto; color: #f87171; }
+
+        /* --- MAIN CONTENT --- */
+        .main-wrapper { margin-left: 260px; flex: 1; padding: 40px; }
+
+        /* Class Identity Header */
+        .class-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            background: var(--card-bg);
+            padding: 30px 40px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            box-shadow: var(--card-shadow);
+        }
+        .student-info h2 { font-size: 2rem; font-weight: 800; letter-spacing: -1px; margin-bottom: 5px; }
+        .student-info p { color: var(--text-dim); font-size: 1rem; }
+        
+        .deployment-tags { display: flex; gap: 10px; }
+        .tag { 
+            background: var(--blush); 
+            padding: 8px 16px; 
+            border-radius: 10px;
+            font-size: 0.75rem; 
+            font-weight: 800; 
+            text-transform: uppercase; 
+            letter-spacing: 1px;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+        }
+
+        /* --- TAB CONTENT --- */
+        .tab-content { display: none; animation: fadeIn 0.4s ease-out; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .content-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 25px; margin-bottom: 40px; }
+        
+        .quest-card { 
+            background: var(--card-bg); 
+            padding: 35px; 
+            border-radius: 10px; 
+            border: 1px solid var(--border); 
+            box-shadow: var(--card-shadow);
+            transition: 0.3s; 
+            position: relative;
+            overflow: hidden;
+        }
+        .quest-card:hover { transform: translateY(-5px); border-color: var(--primary); }
+        .quest-card h4 { font-size: 1.2rem; margin-bottom: 12px; font-weight: 700; }
+        
+        .brand-logo {
+            width: 50px;
+            height: 50px;
+            object-fit: contain;
+        }
+
+        .brand-stack {
+            display: grid;
+            gap: 4px;
+        }
+
+        .brand-stack img {
+            width: 130px;
+            height: 130px;
+            object-fit: contain;
+        }
+
+        .mobile-logos {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    margin-bottom: 30px;
+    padding: 0px 0;   /* top & bottom equal spacing */
+}
+
+/* BOTH LOGOS SAME SIZE */
+.mobile-logos .brand-logo {
+    height: 70px;     /* same height */
+    width: auto;      /* keep ratio */
+    object-fit: contain;
+}
+
+
+
+        .btn-solve { 
+            display: inline-flex; 
+            align-items: center; 
+            gap: 10px; 
+            margin-top: 25px; 
+            padding: 14px 28px; 
+            background: var(--primary); 
+            color: white; 
+            text-decoration: none; 
+            border-radius: 10px; 
+            font-weight: 700; 
+            font-size: 0.9rem; 
+            transition: 0.3s; 
+            border: none; 
+            cursor: pointer; 
+        }
+        .btn-solve:hover { box-shadow: 0 10px 20px var(--primary-glow); transform: scale(1.02); }
+
+        /* Status Badges */
+        .status-badge { 
+            position: absolute; 
+            top: 20px; 
+            right: 20px; 
+            padding: 4px 12px; 
+            border-radius: 10px; 
+            font-size: 0.65rem; 
+            font-weight: 800; 
+            text-transform: uppercase; 
+        }
+        .passed { background: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px solid #10b981; }
+        .pending { background: var(--blush); color: var(--text-dim); border: 1px solid var(--border); }
+
+        /* Progress Table */
+        .table-container { 
+            background: var(--card-bg); 
+            border-radius: 10px; 
+            border: 1px solid var(--border); 
+            box-shadow: var(--card-shadow);
+            overflow: hidden; 
+        }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: var(--blush); padding: 20px 30px; text-align: left; font-size: 0.7rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; }
+        td { padding: 20px 30px; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
+        tr:hover { background: var(--blush); }
+
+        /* --- PLAYGROUND --- */
+        .playground-wrapper { background: #000; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); }
+        .ide-header { background: #0f172a; padding: 20px 30px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+        .ide-body { display: grid; grid-template-columns: 1.5fr 1fr; height: 550px; }
+        #code-editor, #input-data { background: transparent; color: #e2e8f0; padding: 25px; font-family: 'Fira Code', monospace; font-size: 15px; border: none; resize: none; outline: none; width: 100%; height: 100%; line-height: 1.6; }
+        #output-area { background: #000; color: var(--primary); padding: 25px; font-family: 'Fira Code', monospace; flex: 1; overflow-y: auto; white-space: pre-wrap; border-left: 1px solid var(--border); }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar { width: 100%; position: static; height: auto; }
+            .main-wrapper { margin-left: 0; padding: 20px; }
+            .class-header { flex-direction: column; text-align: center; }
+            .content-grid { grid-template-columns: 1fr; }
+            .ide-body { grid-template-columns: 1fr; height: auto; }
+            #output-area { border-left: none; border-top: 1px solid var(--border); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <div class="mobile-logos">
+            <img src="{% static 'images/logo.png' %}" alt="Logo" class="brand-logo">
+            <img src="{% static 'images/uni.png' %}" alt="Uni logo" class="brand-logo">
+        </div>
+        <div class="nav-menu">
+            <button class="nav-item active" onclick="switchTab(event, 'lab-section')"><span>🧪</span> Lab Tasks</button>
+            <button class="nav-item" onclick="switchTab(event, 'sem-section')"><span>⚡</span> Semester Exam</button>
+            <button class="nav-item" onclick="switchTab(event, 'mod-section')"><span>🎯</span> Model Exam</button>
+            <button class="nav-item" onclick="switchTab(event, 'mcq-section')"><span>📋</span> MCQ Quiz</button>
+            <button class="nav-item" onclick="switchTab(event, 'playground-section')"><span>💻</span> Playground</button>
+        </div>
+        <a href="{% url 'admin_logout' %}" class="nav-item logout-btn"><span>🚪</span> Logout </a>
+    </div>
+
+    <div class="main-wrapper">
+        <!-- Class Identity Header -->
+        <div class="class-header">
+            <div class="student-info">
+                <h2>Welcome, {{ student.name }}</h2>
+                <p>Authenticated as <b>Student Node</b></p>
+            </div>
+            <div class="deployment-tags">
+                <div class="tag emerald">Year {{ student.year }}</div>
+                <div class="tag">Batch {{ student.batch }}</div>
+                <div class="tag emerald">Section {{ student.section }}</div>
+            </div>
+        </div>
+
+        <!-- LAB SECTION -->
+        <div id="lab-section" class="tab-content active">
+            <div class="content-grid">
+                {% for q in lab_questions %}
+                <div class="quest-card">
+                    <span class="status-badge {% if q.my_status == 'Passed' %}passed{% else %}pending{% endif %}">
+                        {{ q.my_status }}
+                    </span>
+                    <h4>{{ q.title }}</h4>
+                    <p style="color: var(--text-dim); font-size: 0.9rem;">{{ q.description|truncatewords:15 }}</p>
+                    <a href="{% url 'assignment_detail' q.id %}" class="btn-solve">Execute Task →</a>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Task Identifier</th><th>Status</th><th>Score</th><th>Action</th></tr></thead>
+                    <tbody>
+                        {% for q in lab_questions %}
+                        <tr>
+                            <td><b style="color: var(--primary);">#</b> {{ q.title }}</td>
+                            <td><span style="color: {% if q.my_status == 'Passed' %}#10b981{% else %}#94a3b8{% endif %}; font-weight: 700;">{{ q.my_status }}</span></td>
+                            <td>{{ q.my_score }} <span style="color: var(--text-dim);">/ {{ q.max_marks }}</span></td>
+                            <td><a href="{% url 'assignment_detail' q.id %}" style="color: var(--secondary); font-weight: 700; text-decoration: none; font-size: 0.8rem;">RE-RUN</a></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SEMESTER SECTION -->
+        <div id="sem-section" class="tab-content">
+            <div class="content-grid">
+                {% for q in sem_questions %}
+                <div class="quest-card" style="border-left: 4px solid var(--primary);">
+                    <h4>{{ q.title }}</h4>
+                    <p style="color: var(--text-dim); margin-bottom: 10px;">Weightage: {{ q.max_marks }} Marks</p>
+                    
+                    {% if sem_session.malpractice_detected %}
+                        <p style="color: #f87171; font-weight: 700;">[!] MALPRACTICE DETECTED - LOCKED</p>
+                    {% elif sem_session.is_completed %}
+                        <p style="color: var(--primary); font-weight: 700;">Score: {{ q.my_score }}/{{ q.max_marks }}</p>
+                    {% else %}
+                        <a href="{% url 'exam_interface' q.id %}" class="btn-solve">Initialize Exam →</a>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- MODEL SECTION -->
+        <div id="mod-section" class="tab-content">
+            <div class="content-grid">
+                {% for q in mod_questions %}
+                <div class="quest-card" style="border-left: 4px solid var(--secondary);">
+                    <h4>{{ q.title }}</h4>
+                    <p style="color: var(--text-dim);">Weightage: {{ q.max_marks }} Marks</p>
+                    {% if mod_session.is_completed %}
+                        <p style="color: var(--secondary); font-weight: 700; margin-top: 15px;">Final Score: {{ q.my_score }}/{{ q.max_marks }}</p>
+                    {% else %}
+                        <a href="{% url 'exam_interface' q.id %}" class="btn-solve" style="background: var(--secondary);">Start Model →</a>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- MCQ SECTION -->
+        <div id="mcq-section" class="tab-content">
+            <div class="content-grid">
+                {% for mcq in available_mcqs %}
+                <div class="quest-card">
+                    <h4>{{ mcq.title }}</h4>
+                    {% if mcq.is_completed %}
+                        <div style="background: rgba(16, 185, 129, 0.1); padding: 20px; border-radius: 20px; margin-top: 15px; display: flex; justify-content: space-between; align-items: center;">
+                            <span style="color: var(--primary); font-weight: 800;">Result: {{ mcq.my_score }}/10</span>
+                            <a href="{% url 'mcq_result' mcq.id %}" style="color: var(--text-main); font-size: 0.8rem; font-weight: 700;">REVIEW</a>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'take_mcq' mcq.id %}" class="btn-solve" style="width: 100%; justify-content: center;">Begin Assessment</a>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- PLAYGROUND -->
+        <div id="playground-section" class="tab-content">
+            <div class="playground-wrapper">
+                <div class="ide-header">
+                    <div style="display: flex; gap: 15px; align-items: center;">
+                        <select id="language-select" style="background:rgba(255,255,255,0.05); color: var(--text-dim); padding:10px 20px; border-radius:12px; border:1px solid var(--glass-border);">
+                            <option value="python">Python 3.10</option>
+                            <option value="c">C (GCC 11)</option>
+                            <option value="java">Java 17</option>
+                        </select>
+                        <span style="color: var(--text-dim); font-size: 0.8rem; font-family: 'Fira Code';">playground.sh</span>
+                    </div>
+                    <button onclick="runPlayground()" style="background:var(--primary); color:white; border:none; padding:12px 30px; border-radius:12px; font-weight:800; cursor:pointer;">RUN CODE</button>
+                </div>
+                <div class="ide-body">
+                    <textarea id="code-editor" spellcheck="false" placeholder="# Write your logic here..."></textarea>
+                    <div style="display:flex; flex-direction:column;">
+                        <textarea id="input-data" spellcheck="false" style="height:35%; border-bottom:1px solid var(--glass-border);" placeholder="Standard Input (stdin)..."></textarea>
+                        <div id="output-area">Terminal ready...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function switchTab(evt, sectionId) {
+            document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+            document.querySelectorAll(".nav-item").forEach(b => b.classList.remove("active"));
+            document.getElementById(sectionId).classList.add("active");
+            evt.currentTarget.classList.add("active");
+        }
+
+        async function runPlayground() {
+            const code = document.getElementById("code-editor").value;
+            const lang = document.getElementById("language-select").value;
+            const stdin = document.getElementById("input-data").value;
+            const outputArea = document.getElementById("output-area");
+
+            outputArea.innerHTML = "Compiling & Executing...";
+            outputArea.style.color = "#94a3b8";
+
+            try {
+                const response = await fetch('{% url "execute_code" %}', {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "X-CSRFToken": "{{ csrf_token }}" },
+                    body: JSON.stringify({ code, language: lang, input_data: stdin })
+                });
+                const result = await response.json();
+                outputArea.innerHTML = result.output || result.error;
+                outputArea.style.color = result.output ? "#10b981" : "#f87171";
+            } catch (err) {
+                outputArea.innerHTML = "System Error: Failed to reach compiler node.";
+                outputArea.style.color = "#f87171";
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Terminal | CodeHub Exam</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700;800&family=Fira+Code:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #7D1C4A;
+            --primary-glow: rgba(125, 28, 74, 0.2);
+            --green: #10b981;
+            --red: #ef4444;
+            --blue: #38bdf8;
+            --bg: #ffffff;
+            --surface: #ffffff;
+            --card: #ffffff;
+            --border: #F4CCE9;
+            --text: #56021F;
+            --muted: #D17D98;
+            --mono: 'Fira Code', monospace;
+            --sidebar-bg: #56021F;
+            --blush: #F4CCE9;
+            --card-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+        html, body { height:100%; font-family: 'Plus Jakarta Sans', sans-serif; background:var(--bg); color:var(--text); overflow:hidden; }
+
+        /* ── TOPBAR ── */
+        .topbar {
+            height:60px; background:var(--sidebar-bg); border-bottom:1px solid var(--border);
+            display:flex; align-items:center; justify-content:space-between; padding:0 30px;
+            color: white;
+        }
+        .brand { font-family:var(--mono); font-weight:800; color:white; font-size:1rem; letter-spacing:-0.5px; }
+
+        .timer {
+            display:flex; align-items:center; gap:10px;
+            font-family:var(--mono); font-weight:700; font-size:1.1rem;
+            color: var(--red); background:var(--blush);
+            border:1px solid var(--border); padding:8px 20px; border-radius:10px;
+        }
+        .timer.safe { color:var(--green); background:rgba(16,185,129,0.1); border-color:rgba(16,185,129,0.2); }
+
+        /* ── WORKSPACE ── */
+        .workspace { display:flex; height:calc(100vh - 60px - 70px); }
+
+        /* Sidebar Question Navigator */
+        .q-pane { width:380px; border-right:1px solid var(--border); display:flex; flex-direction:column; background:var(--card); }
+        
+        .q-navigator {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 1px;
+            background: var(--border); border-bottom: 1px solid var(--border);
+        }
+        .nav-tab {
+            padding: 15px; background: var(--card); border: none; color: var(--muted);
+            font-weight: 700; font-size: 0.75rem; cursor: pointer; transition: 0.3s;
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+        .nav-tab.active { background: var(--blush); color: var(--primary); border-bottom: 2px solid var(--primary); }
+        .nav-tab.done { color: var(--green); }
+
+        .q-content { flex:1; overflow-y:auto; padding:30px; }
+        .q-title { font-size:1.3rem; font-weight:800; margin-bottom: 15px; letter-spacing: -0.5px; }
+        .q-desc { font-size:0.95rem; line-height:1.7; color:var(--text); margin-bottom: 30px; }
+        
+        .sample-box { background:#000; border:1px solid var(--border); padding:15px; border-radius:10px; margin-top:15px; font-family:var(--mono); font-size:0.85rem; color: #e2e8f0; }
+
+        /* Editor Area */
+        .editor-pane { flex:1; display:flex; flex-direction:column; background:#050811; }
+        .editor-header { padding:12px 25px; background:rgba(255,255,255,0.02); border-bottom:1px solid var(--border); display: flex; justify-content: space-between; }
+        #exam-editor { flex:1; background:transparent; color:#e2e8f0; font-family:var(--mono); font-size:15px; padding:30px; border:none; outline:none; resize:none; line-height:1.6; }
+
+        /* Results Console */
+        .console { height:220px; border-top:1px solid var(--border); background:#000; display:flex; flex-direction:column; }
+        .console-header { padding:10px 25px; background:#0f172a; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
+        .console-header span { font-size:0.7rem; font-weight:800; text-transform:uppercase; color:var(--muted); letter-spacing: 1px; }
+        
+        #console-body { flex:1; overflow-y:auto; padding:20px; font-family:var(--mono); font-size:0.85rem; }
+        .log-row { padding:8px 12px; border-radius:8px; margin-bottom:6px; border:1px solid transparent; }
+        .log-success { color:var(--green); background:rgba(16,185,129,0.05); border-color:rgba(16,185,129,0.1); }
+        .log-error { color:var(--red); background:rgba(239,68,68,0.05); border-color:rgba(239,68,68,0.1); }
+
+        /* ── FOOTER ── */
+        .footer { height:70px; background:var(--card); border-top:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; padding:0 40px; box-shadow: var(--card-shadow); }
+        .btn { padding:14px 28px; border-radius:10px; font-weight:800; border:none; cursor:pointer; font-family:inherit; transition: 0.3s; font-size: 0.85rem; }
+        .btn-run { background:var(--secondary); color:var(--text); border:1px solid var(--border); }
+        .btn-run:hover { background:#374151; }
+        .btn-submit { background:var(--primary); color:white; box-shadow: 0 10px 20px var(--primary-glow); }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 15px 30px var(--primary-glow); }
+
+        #cheat-overlay { display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.98); flex-direction:column; justify-content:center; align-items:center; text-align:center; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .workspace { flex-direction: column; height: auto; }
+            .q-pane { width: 100%; height: 300px; }
+            .editor-pane { height: 500px; }
+            .footer { position: static; }
+        }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+<div id="cheat-overlay">
+    <h1 style="color:var(--red); font-size:3rem; font-weight: 800;">⚠️ MALPRACTICE DETECTED</h1>
+    <p style="color:var(--muted); margin-top: 10px;">Security protocols breached. Session terminated.</p>
+</div>
+
+<header class="topbar">
+    <div class="brand">&lt;CODE/HUB&gt; SECURE_TERMINAL</div>
+    <div class="timer" id="timer-box">
+        <span id="time-display">00:00</span>
+    </div>
+</header>
+
+<div class="workspace">
+    <!-- Sidebar with Question Switcher -->
+    <section class="q-pane">
+        <nav class="q-navigator">
+            {% for q in session.questions.all %}
+                <button class="nav-tab {% if q.id == question.id %}active{% endif %} {% if q.id|stringformat:'s' in completed_q_ids_str %}done{% endif %}" 
+                        onclick="switchQuestion('{{ q.id }}')">
+                    Question {{ forloop.counter }} {% if q.id|stringformat:'s' in completed_q_ids_str %}✓{% endif %}
+                </button>
+            {% endfor %}
+        </nav>
+
+        <div class="q-content">
+            <div class="q-title">{{ question.title }}</div>
+            <div class="q-desc">{{ question.description|linebreaks }}</div>
+            
+            {% if sample_cases %}
+                <h4 style="font-size:0.7rem; color:var(--muted); text-transform:uppercase; letter-spacing: 1px;">Logic Validation Nodes</h4>
+                {% for sc in sample_cases %}
+                <div class="sample-box">
+                    <div style="color:var(--muted)">Input: {{ sc.input_data|default:"None" }}</div>
+                    <div style="color:var(--primary); margin-top:5px;">Expected: {{ sc.expected_output }}</div>
+                </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- Editor Pane -->
+    <section class="editor-pane">
+        <div class="editor-header">
+            <span style="font-family:var(--mono); font-size:0.7rem; color:var(--muted)">main.{{ question.required_language|lower }}</span>
+            <span style="font-family:var(--mono); font-size:0.7rem; color:var(--primary)">UTF-8</span>
+        </div>
+        <textarea id="exam-editor" spellcheck="false" placeholder="// Initialize your logic here...">{{ existing_code }}</textarea>
+        
+        <div class="console">
+            <div class="console-header">
+                <span>Execution Logs</span>
+                <span id="pass-count" style="color:var(--primary);">0/0 Nodes Validated</span>
+            </div>
+            <div id="console-body">
+                <div style="color:var(--muted); font-family:var(--mono); font-size:0.8rem;">
+                    Terminal initialized. Awaiting execution command...
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<footer class="footer">
+    <button id="run-btn" class="btn btn-run" onclick="runCode()">▶ Execute Debug</button>
+    <button id="submit-btn" class="btn btn-submit" onclick="submitCurrentQuestion()">
+        {% if is_last_question %}Finalize Exam & Exit{% else %}Submit & Next Question →{% endif %}
+    </button>
+</footer>
+
+<script>
+
+    // Disable copy
+    document.addEventListener('copy', function(e) {
+        e.preventDefault();
+    });
+
+    // Disable paste
+    document.addEventListener('paste', function(e) {
+        e.preventDefault();
+    });
+
+    // Disable cut
+    document.addEventListener('cut', function(e) {
+        e.preventDefault();
+    });
+
+    // Disable right click
+    document.addEventListener('contextmenu', function(e) {
+        e.preventDefault();
+    });
+
+    // Disable Ctrl shortcuts
+    document.addEventListener('keydown', function(e) {
+
+        // Ctrl + C
+        if (e.ctrlKey && e.key === 'c') {
+            e.preventDefault();
+        }
+
+        // Ctrl + V
+        if (e.ctrlKey && e.key === 'v') {
+            e.preventDefault();
+        }
+
+        // Ctrl + X
+        if (e.ctrlKey && e.key === 'x') {
+            e.preventDefault();
+        }
+
+    });
+
+
+    const Q_ID = "{{ question.id }}";
+    const CSRF = "{{ csrf_token }}";
+    const END_TIME = new Date("{{ session.end_time.isoformat }}").getTime();
+    
+    // ── QUESTION SWITCHER ──
+    function switchQuestion(qId) {
+        if (qId === Q_ID) return;
+        window.location.href = `/exam-interface/${qId}/`;
+    }
+
+    // ── TIMER ──
+    function updateTimer() {
+        const now = new Date().getTime();
+        const diff = END_TIME - now;
+        if (diff <= 0) { window.location.href = "{% url 'student_dashboard' %}"; return; }
+        const mins = Math.floor(diff / 60000);
+        const secs = Math.floor((diff % 60000) / 1000);
+        document.getElementById('time-display').innerText = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        if (mins < 5) document.getElementById('timer-box').style.color = "var(--red)";
+        else document.getElementById('timer-box').classList.add('safe');
+    }
+    setInterval(updateTimer, 1000);
+
+    // ── ANTI-CHEAT ──
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            document.getElementById('cheat-overlay').style.display = 'flex';
+            fetch("{% url 'terminate_exam_session' %}", { method: 'POST', headers: {'X-CSRFToken': CSRF} })
+            .then(() => setTimeout(() => window.location.href = "{% url 'student_dashboard' %}", 3000));
+        }
+    });
+
+    // ── EXECUTION ──
+    async function runCode() {
+        const code = document.getElementById('exam-editor').value;
+        const btn = document.getElementById('run-btn');
+        const consoleBody = document.getElementById('console-body');
+        
+        btn.disabled = true;
+        consoleBody.innerHTML = '<div style="color:var(--primary); font-family:var(--mono);">[SYSTEM] Compiling logic nodes...</div>';
+
+        try {
+            const response = await fetch("{% url 'execute_exam_code' %}", {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': CSRF },
+                body: JSON.stringify({ q_id: Q_ID, code: code })
+            });
+            const data = await response.json();
+            consoleBody.innerHTML = "";
+            let passed = 0;
+
+            data.result_list.forEach((res, index) => {
+                const isPassed = res.status === 'Passed';
+                if(isPassed) passed++;
+                consoleBody.innerHTML += `
+                    <div class="log-row ${isPassed ? 'log-success' : 'log-error'}">
+                        [NODE ${index + 1}] STATUS: ${res.status.toUpperCase()}
+                    </div>`;
+            });
+            document.getElementById('pass-count').innerText = `${passed}/${data.result_list.length} Nodes Validated`;
+        } catch (error) {
+            consoleBody.innerHTML = '<div style="color:var(--red);">[FATAL] Compiler connection lost.</div>';
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    // ── SUBMISSION LOGIC ──
+    function submitCurrentQuestion() {
+        const code = document.getElementById('exam-editor').value;
+        if (!code.trim()) { alert("Cannot submit empty logic."); return; }
+        
+        if (!confirm("Confirm submission for this question? You can still switch back until the exam is finalized.")) return;
+        
+        // Redirect to the complete_exam view which handles logic for 1 vs 2 questions
+        window.location.href = "{% url 'complete_exam' question.id %}";
+    }
+
+    // Tab support
+    document.getElementById('exam-editor').addEventListener('keydown', function(e) {
+        if (e.key == 'Tab') {
+            e.preventDefault();
+            var start = this.selectionStart;
+            var end = this.selectionEnd;
+            this.value = this.value.substring(0, start) + "    " + this.value.substring(end);
+            this.selectionStart = this.selectionEnd = start + 4;
+        }
+    });
+</script>
+
+</body>
+</html>

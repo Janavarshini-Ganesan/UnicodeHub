@@ -1,0 +1,379 @@
+{% load static %}
+
+{% block content %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Challenge Architect | CodeHub Faculty</title>
+    
+    <!-- Premium Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@500&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+    --primary: #003366;
+    --secondary: #10b981;
+
+    --bg-light: #f8fafc;
+    --card-bg: #ffffff;
+    --border-light: #e2e8f0;
+
+    --text-main: #1e293b;
+    --text-dim: #64748b;
+
+    --success: #10b981;
+}
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-light);
+            background-image: radial-gradient(circle at 2px 2px, rgba(255,255,255,0.03) 1px, transparent 0);
+            background-size: 32px 32px;
+            background: url("{% static 'images/college.jpg' %}") no-repeat center/cover fixed;
+            color: var(--text-main);
+            
+            min-height: 100vh;
+            padding: 60px 20px;
+            margin: 0;
+        }
+
+        body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;          
+    background: rgba(89, 84, 84, 0.65); /* light overlay */
+
+    z-index: 0;
+}
+        /* --- Background Mesh Glow --- */
+       
+
+        .studio-card {
+    width: 100%;
+    max-width: 750px;
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 40px;
+    border: 1px solid var(--border-light);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    position: relative;
+    z-index: 1;
+}
+
+        /* Header Styling */
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .header .status-badge {
+            display: inline-block;
+            padding: 6px 16px;
+            background: #e0f2fe;
+            color: #003366;
+            border: 1px solid #003366;
+            border-radius: 100px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+        }
+
+        .header h2 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -1.5px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: var(--text-dim);
+            font-size: 1rem;
+        }
+
+        /* Form Sections */
+        .form-section {
+            margin-bottom: 45px;
+        }
+
+        .section-divider {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .section-divider span {
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: #003366;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            white-space: nowrap;
+        }
+
+        .section-divider .line {
+            height: 1px;
+            width: 100%;
+            background: var(--glass-border);
+        }
+
+        /* Input Styling */
+        .field-wrapper {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-dim);
+            margin-bottom: 10px;
+            padding-left: 5px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 16px 20px;
+            background: #ffffff;
+            border: 1px solid var(--border-light);
+            border-radius: 18px;
+            color: #000;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color:  #003366;
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 0 0 2px rgba(0,51,102,0.1);
+        }
+
+        .hint {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            margin-top: 8px;
+            display: block;
+            font-style: italic;
+        }
+
+        /* Grids */
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+
+        .error-banner {
+            background: rgba(244, 63, 94, 0.1);
+            border: 1px solid #f43f5e;
+            color: #fda4af;
+            padding: 15px 20px;
+            border-radius: 16px;
+            margin-bottom: 35px;
+            font-size: 0.9rem;
+        }
+
+        /* Buttons */
+        .btn-submit {
+            width: 100%;
+            padding: 20px;
+            background: #003366;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            box-shadow: 0 15px 30px var(--primary-glow);
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            background: #002244;
+            box-shadow: 0 20px 40px rgba(99, 102, 241, 0.4);
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 30px;
+            text-decoration: none;
+            color: var(--text-dim);
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: 0.3s;
+        }
+
+        .back-link:hover { color: var(--text-main); }
+
+        /* Logic Suggestion Styling */
+        .suggested {
+            border-color: var(--success) !important;
+            color: var(--success) !important;
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.1);
+        }
+.page-wrapper {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 60px 20px;
+    position: relative;
+    z-index: 1;
+}
+
+.btn-download {
+    display: inline-block;
+    padding: 12px 20px;
+    background: #003366;
+    color: #fff;
+    border-radius: 10px;
+    text-decoration: none;
+    font-weight: 700;
+    transition: 0.3s;
+}
+
+.btn-download:hover {
+    background: #002244;
+}
+
+
+        @media (max-width: 650px) {
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+            .studio-card { padding: 40px 25px; }
+        }
+    </style>
+
+
+<div class="page-wrapper">
+<div class="studio-card">
+    <div class="header">
+        <div class="status-badge">Node: Faculty</div>
+        <h2>Challenge Architect</h2>
+        <p>Design and deploy new technical challenges to the registry.</p>
+    </div>
+
+    {% if form.errors %}
+    <div class="error-banner">
+        <strong>Deployment Error:</strong> Please ensure all target parameters (Year/Batch/Section) are defined.
+    </div>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" id="questionForm">
+        {% csrf_token %}
+
+        <!-- Section 1: Classification -->
+        <div class="form-section">
+            <div class="section-divider">
+                <span>01. System Classification</span>
+                <div class="line"></div>
+            </div>
+            <div class="grid-2">
+                <div class="field-wrapper">
+                    <label>Deployment Category</label>
+                    {{ form.category }}
+                </div>
+                <div class="field-wrapper">
+                    <label>Max Marks (Weightage)</label>
+                    {{ form.max_marks }}
+                    <span class="hint" id="mark-hint">Auto-suggested based on logic.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2: Problem Content -->
+        <div class="form-section">
+            <div class="section-divider">
+                <span>02. Challenge Content</span>
+                <div class="line"></div>
+            </div>
+            <!-- Download Template -->
+            <div class="field-wrapper">
+                <label>Download Sample CSV</label>
+                <a href="{% url 'download_sample_csv' %}" class="btn-download">
+                    📥 Download Template
+                </a>
+            </div>
+
+            <!-- Upload CSV -->
+            <div class="field-wrapper">
+                <label>Upload CSV File</label>
+                <input type="file" name="csv_file" accept=".csv" required>
+                <span class="hint">
+                    Upload multiple questions (EASY / MEDIUM / HARD). Empty rows will be skipped.
+                </span>
+            </div>
+        </div>
+
+        <!-- Section 3: Environment & Targeting -->
+        <div class="form-section">
+            <div class="section-divider">
+                <span>03. Target Deployment</span>
+                <div class="line"></div>
+            </div>
+            
+            <div class="grid-3">
+                <div class="field-wrapper">
+                    <label>Target Year</label>
+                    {{ form.target_year }}
+                </div>
+                <div class="field-wrapper">
+                    <label>Target Batch</label>
+                    {{ form.target_batch }}
+                </div>
+                <div class="field-wrapper">
+                    <label>Target Section</label>
+                    {{ form.target_section }}
+                </div>
+            </div>
+
+        </div>
+
+        <button type="submit" class="btn-submit">
+            Deploy Challenge
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-left: 10px;"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+        </button>
+    </form>
+
+    <a href="{% url 'manage_mcq' %}" class="back-link">← Abort and Return to Question Bank</a>
+</div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const categorySelect = document.getElementById('id_category');
+    const marksInput = document.getElementById('id_max_marks');
+    const markHint = document.getElementById('mark-hint');
+
+    if (categorySelect && marksInput) {
+        categorySelect.addEventListener('change', function() {
+            const category = this.value;
+            marksInput.classList.add('suggested');
+            
+            if (category === 'LAB') {
+                marksInput.value = 10;
+                markHint.textContent = "Lab Standard: 10 Marks";
+            } 
+            else if (category === 'MOD' || category === 'SEM') {
+                marksInput.value = 50;
+                let label = (category === 'SEM') ? "Semester" : "Model";
+                markHint.textContent = `${label} Protocol: 50 Marks`;
+            }
+
+            setTimeout(() => marksInput.classList.remove('suggested'), 1500);
+        });
+    }
+});
+</script>
+{% endblock %}

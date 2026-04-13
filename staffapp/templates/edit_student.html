@@ -1,0 +1,65 @@
+﻿{% extends "base_admin.html" %}
+{% block title %}Edit Student | Midnight Command{% endblock %}
+{% block nav_student_list %}active{% endblock %}
+{% block page_header %}Edit Student Node{% endblock %}
+{% block page_subtitle %}Update student information with a clean responsive layout.{% endblock %}
+{% block page_actions %}
+<a href="{% url 'student_list' %}" class="btn-secondary"><i class="fas fa-arrow-left"></i> Back to Students</a>
+{% endblock %}
+{% block content %}
+<div class="form-card">
+    <form method="post" style="display:grid; gap:24px;">
+        {% csrf_token %}
+        {% if form.errors %}
+        <div class="form-alert">
+            <strong>Error updating student.</strong> Check the highlighted fields.
+        </div>
+        {% endif %}
+
+        <div class="form-grid form-grid-2">
+            <div class="form-field">
+                <label for="id_reg_no">Register Number</label>
+                {{ form.reg_no }}
+            </div>
+            <div class="form-field">
+                <label for="id_name">Full Name</label>
+                {{ form.name }}
+            </div>
+        </div>
+
+        <div class="form-grid form-grid-2">
+            <div class="form-field">
+                <label for="id_department">Department</label>
+                {{ form.department }}
+            </div>
+            <div class="form-field">
+                <label for="id_year">Year</label>
+                {{ form.year }}
+            </div>
+        </div>
+
+        <div class="form-grid form-grid-2">
+            <div class="form-field">
+                <label for="id_section">Section</label>
+                {{ form.section }}
+            </div>
+            <div class="form-field">
+                <label for="id_batch">Batch</label>
+                {{ form.batch }}
+            </div>
+        </div>
+
+        <div class="form-field">
+            <label for="id_domain">Domain</label>
+            {{ form.domain }}
+        </div>
+
+        <div class="form-field">
+            <label for="id_password">Password</label>
+            {{ form.password }}
+        </div>
+
+        <button type="submit" class="btn-primary">Save Changes</button>
+    </form>
+</div>
+{% endblock %}

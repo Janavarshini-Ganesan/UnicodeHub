@@ -1,0 +1,55 @@
+﻿{% extends "base_admin.html" %}
+{% block title %}Staff Registry | Midnight Command{% endblock %}
+{% block nav_staff_list %}active{% endblock %}
+{% block page_header %}Staff Registry{% endblock %}
+{% block page_subtitle %}Manage faculty assignment nodes and command operations.{% endblock %}
+{% block page_actions %}
+<a href="{% url 'add_staff' %}" class="btn-primary"><i class="fas fa-plus"></i> Add Staff</a>
+{% endblock %}
+{% block content %}
+<div class="table-card">
+    <table>
+        <thead>
+            <tr>
+                <th>Staff</th>
+                <th>Department</th>
+                <th>Assignments</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for staff in staff_list %}
+            <tr>
+                <td data-label="Staff">
+                    <strong>{{ staff.full_name }}</strong><br>
+                    <span style="color: var(--text-muted);">@{{ staff.user.username }}</span>
+                </td>
+                <td data-label="Department">
+                    <span class="badge badge-muted">{{ staff.department }}</span>
+                </td>
+                <td data-label="Assignments">
+                    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                        {% for assignment in staff.assignments.all %}
+                        <span class="badge badge-primary">Y{{ assignment.assigned_year }}  {{ assignment.assigned_batch }}{{ assignment.assigned_section|default:'' }}</span>
+                        {% empty %}
+                        <span style="color: var(--text-muted); font-size:0.9rem;">No assignments</span>
+                        {% endfor %}
+                    </div>
+                </td>
+                <td data-label="Actions">
+                    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                        <a href="{% url 'manage_assignments' staff.id %}" class="btn-secondary">Manage</a>
+                        <a href="{% url 'edit_staff' staff.id %}" class="btn-secondary">Edit</a>
+                        <a href="{% url 'delete_staff' staff.id %}" class="btn-secondary" style="color:#E11D48;">Delete</a>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" style="text-align:center; padding: 36px 18px; color: var(--text-muted);">No staff records available.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

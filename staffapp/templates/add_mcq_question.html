@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Logic Unit | CodeHub</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.2);
+            --secondary: #10b981;
+            --bg-dark: #020617;
+            --sidebar-bg: rgba(15, 23, 42, 0.9);
+            --card-bg: rgba(30, 41, 59, 0.5);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --amber: #f59e0b;
+            --rose: #f43f5e;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background: var(--bg-dark); 
+            color: var(--text-main); 
+            display: flex; 
+            min-height: 100vh;
+            background-image: radial-gradient(circle at 2px 2px, rgba(255,255,255,0.03) 1px, transparent 0);
+            background-size: 32px 32px;
+        }
+
+        /* --- SIDEBAR --- */
+        .sidebar { width: 260px; background: var(--sidebar-bg); backdrop-filter: blur(20px); border-right: 1px solid var(--glass-border); padding: 40px 20px; position: fixed; height: 100vh; z-index: 100; }
+        .brand { font-family: 'Fira Code', monospace; font-size: 1.6rem; font-weight: 800; margin-bottom: 50px; color: var(--primary); letter-spacing: -1px; }
+        .nav-item { display: flex; align-items: center; gap: 12px; padding: 14px 18px; color: var(--text-dim); text-decoration: none; border-radius: 16px; margin-bottom: 8px; font-weight: 600; transition: 0.3s; }
+        .nav-item:hover, .nav-item.active { background: rgba(255, 255, 255, 0.05); color: white; }
+        .nav-item.active { background: var(--primary); color: white; box-shadow: 0 10px 20px var(--primary-glow); }
+
+        /* --- MAIN CONTENT --- */
+        .main-wrapper { margin-left: 260px; flex: 1; padding: 40px; display: flex; flex-direction: column; align-items: center; }
+
+        .form-card {
+            width: 100%;
+            max-width: 850px;
+            background: var(--card-bg);
+            padding: 45px;
+            border-radius: 35px;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(15px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .header-section { margin-bottom: 35px; border-bottom: 1px solid var(--glass-border); padding-bottom: 25px; }
+        .header-section h2 { font-weight: 800; font-size: 1.6rem; color: var(--text-main); letter-spacing: -1px; }
+        .header-section p { color: var(--text-dim); font-size: 0.9rem; margin-top: 8px; display: flex; align-items: center; gap: 10px; }
+
+        .form-group { margin-bottom: 25px; }
+        .form-group label { display: block; font-size: 0.65rem; font-weight: 800; color: var(--primary); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 12px; }
+
+        .form-input {
+            width: 100%; padding: 16px 20px; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--glass-border);
+            border-radius: 16px; font-family: inherit; font-size: 0.95rem; color: white; transition: 0.3s; outline: none;
+        }
+        .form-input:focus { border-color: var(--primary); background: rgba(15, 23, 42, 0.9); box-shadow: 0 0 20px var(--primary-glow); }
+
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+        .correct-answer-select {
+            background: rgba(16, 185, 129, 0.05); border-color: rgba(16, 185, 129, 0.2); color: var(--secondary); font-weight: 700; cursor: pointer;
+        }
+        .correct-answer-select option { background: var(--bg-dark); color: white; }
+
+        .btn-submit {
+            width: 100%; padding: 18px; background: var(--primary); color: white; border: none;
+            border-radius: 18px; font-size: 1rem; font-weight: 700; cursor: pointer; transition: 0.3s;
+            margin-top: 15px; display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        .btn-submit:hover { transform: translateY(-3px); box-shadow: 0 15px 30px var(--primary-glow); }
+
+        .back-btn { display: inline-flex; align-items: center; gap: 8px; margin-top: 30px; text-decoration: none; color: var(--text-dim); font-weight: 700; font-size: 0.85rem; transition: 0.3s; }
+        .back-btn:hover { color: var(--rose); transform: translateX(-5px); }
+
+        .badge-count { 
+            background: rgba(99, 102, 241, 0.1); color: var(--primary); 
+            padding: 4px 12px; border-radius: 10px; font-size: 0.75rem; 
+            font-weight: 800; border: 1px solid var(--primary-glow);
+            font-family: 'Fira Code', monospace;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="brand">&lt;Code/Hub&gt;</div>
+        <div class="nav-menu">
+            <a href="{% url 'staff_dashboard' %}" class="nav-item">📊 Command Center</a>
+            <a href="{% url 'question_bank' %}" class="nav-item">📚 Question Bank</a>
+            <a href="{% url 'manage_mcq' %}" class="nav-item active">📝 MCQ Studio</a>
+            <a href="{% url 'staff_results' %}" class="nav-item">📈 Analytics</a>
+        </div>
+        <a href="{% url 'admin_logout' %}" class="nav-item" style="color: #f87171; margin-top: auto;">🚪 Terminate</a>
+    </div>
+
+    <div class="main-wrapper">
+        <div class="form-card">
+            <div class="header-section">
+                <p style="text-transform: uppercase; letter-spacing: 2px; font-weight: 800; color: var(--primary); font-size: 0.7rem; margin-bottom: 5px;">Logic Injection</p>
+                <h2>Add New MCQ Question</h2>
+                <p>
+                    Set: <strong style="color: white;">{{ mcq_set.title }}</strong> 
+                    <span class="badge-count">{{ mcq_set.questions.count }} / 10 UNITS</span>
+                </p>
+            </div>
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <!-- Question Text -->
+                <div class="form-group">
+                    <label>Logic Statement (Question Text)</label>
+                    <textarea name="question_text" class="form-input" rows="4" placeholder="Describe the logical problem or question..." required></textarea>
+                </div>
+
+                <!-- Options -->
+                <div class="options-grid">
+                    <div class="form-group">
+                        <label>Option 01</label>
+                        <input type="text" name="option_1" class="form-input" placeholder="Variable A" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Option 02</label>
+                        <input type="text" name="option_2" class="form-input" placeholder="Variable B" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Option 03</label>
+                        <input type="text" name="option_3" class="form-input" placeholder="Variable C" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Option 04</label>
+                        <input type="text" name="option_4" class="form-input" placeholder="Variable D" required>
+                    </div>
+                </div>
+
+                <!-- Correct Answer -->
+                <div class="form-group">
+                    <label>Target Correct Solution</label>
+                    <select name="correct_option" class="form-input correct-answer-select" required>
+                        <option value="" disabled selected>-- IDENTIFY CORRECT VARIABLE --</option>
+                        <option value="1">Option 1</option>
+                        <option value="2">Option 2</option>
+                        <option value="3">Option 3</option>
+                        <option value="4">Option 4</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn-submit">
+                    <span>💾</span> Commit Question to Node
+                </button>
+            </form>
+
+            <a href="{% url 'manage_mcq_questions' mcq_set.id %}" class="back-btn">
+                <span>←</span> Discard and Return to Registry
+            </a>
+        </div>
+    </div>
+
+</body>
+</html>

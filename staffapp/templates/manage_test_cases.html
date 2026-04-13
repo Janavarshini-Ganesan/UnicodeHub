@@ -1,0 +1,112 @@
+{% extends 'base_staff.html' %}
+{% load static %}
+
+{% block title %}Manage Test Cases | Midnight Command{% endblock %}
+{% block nav_questions %}active{% endblock %}
+{% block page_header %}Manage Validation Sequences{% endblock %}
+{% block page_subtitle %}Create sample and hidden testcases for the selected challenge.{% endblock %}
+
+{% block content %}
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        .page-card { background: rgba(255,255,255,0.96); border-radius: 30px; padding: 35px; border:1px solid #cbd5e1; box-shadow: 0 30px 70px rgba(0,0,0,0.08); }
+        .panel-header { display:flex; flex-wrap:wrap; justify-content:space-between; gap:20px; align-items:flex-start; margin-bottom:30px; }
+        .panel-header h2 { margin:0; font-size:2rem; }
+        .panel-header p { margin:0; color:#475569; max-width:650px; }
+        .meta-row { display:flex; flex-wrap:wrap; gap:15px; align-items:center; margin:15px 0 24px; }
+        .badge { display:inline-flex; align-items:center; gap:8px; background:#f0f9ff; color:#0c4a6e; padding:10px 16px; border-radius:9999px; font-weight:700; border:1px solid #bae6fd; }
+        .btn-primary { background:#0f766e; color:white; padding:14px 20px; border-radius:16px; border:none; cursor:pointer; transition:0.25s ease; font-weight:700; }
+        .btn-primary:hover { background:#115e59; }
+        .btn-secondary { background:#eff6ff; color:#0f4a6e; padding:12px 18px; border-radius:16px; text-decoration:none; border:1px solid #bae6fd; display:inline-flex; align-items:center; gap:8px; }
+        .form-grid { display:grid; gap:22px; grid-template-columns:1fr 1fr; }
+        .field-wrapper { display:flex; flex-direction:column; gap:10px; }
+        label { font-size:0.8rem; color:#475569; font-weight:700; }
+        textarea, input[type=file] { width:100%; padding:14px 16px; border-radius:16px; border:1px solid #cbd5e1; font-family:inherit; }
+        .checkbox-wrapper { display:flex; gap:12px; align-items:center; padding:16px; border-radius:18px; background:#f8fafc; border:1px solid #cbd5e1; }
+        .table-header { font-size:1rem; font-weight:800; margin-bottom:20px; color:#0f766e; }
+        .table-container { background:#ffffff; border-radius:30px; border:1px solid #e2e8f0; overflow:hidden; }
+        table { width:100%; border-collapse:collapse; }
+        th, td { padding:18px 22px; border-bottom:1px solid #e2e8f0; text-align:left; }
+        th { background:#f8fafc; color:#64748b; text-transform:uppercase; font-size:0.72rem; letter-spacing:1px; }
+        .code-block { background:#f1f5f9; padding:14px; border-radius:14px; font-family:'Fira Code', monospace; font-size:0.85rem; color:#1e293b; }
+        .badge-sample { background:#ecfdf5; color:#047857; border:1px solid #a7f3d0; }
+        .badge-hidden { background:#f8fafc; color:#475569; border:1px solid #cbd5e1; }
+        .btn-purge { color:#94a3b8; text-decoration:none; font-weight:700; }
+        .btn-purge:hover { color:#dc2626; }
+        .csv-row { display:flex; flex-wrap:wrap; gap:16px; justify-content:space-between; align-items:center; margin-top:20px; }
+        .file-label { display:inline-flex; align-items:center; justify-content:center; padding:12px 18px; border-radius:16px; background:#0f766e; color:white; cursor:pointer; }
+        .file-info { color:#64748b; font-size:0.9rem; }
+        @media (max-width:900px) { .form-grid { grid-template-columns:1fr; } .meta-row { flex-direction:column; align-items:flex-start; } }
+    </style>
+
+    <div class="page-card">
+        <div class="panel-header">
+            <div>
+                <h2>{{ question.title }}</h2>
+                <p>Maintain public and hidden validation sequences for the selected challenge.</p>
+            </div>
+            <div class="meta-row">
+                <span class="badge">RUNTIME: {{ question.required_language|upper }}</span>
+                <span class="badge">MAX MARKS: {{ question.max_marks }}</span>
+            </div>
+        </div>
+
+        <div class="table-header">Validation Sequence Builder</div>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="form-grid">
+                <div class="field-wrapper">
+                    <label>Standard Input</label>
+                    {{ form.input_data }}
+                </div>
+                <div class="field-wrapper">
+                    <label>Expected Output</label>
+                    {{ form.expected_output }}
+                </div>
+                <div class="field-wrapper checkbox-wrapper">
+                    {{ form.is_sample }}
+                    <label style="margin:0; color:#0f172a;">Mark as Public Node</label>
+                </div>
+            </div>
+            <div class="csv-row">
+                <a href="{% url 'download_testcase_csv' %}" class="btn-secondary">📥 Download CSV Sample</a>
+                <label for="csvFile" class="file-label">📤 Upload CSV</label>
+                <input type="file" id="csvFile" name="testcase_csv" accept=".csv" style="display:none;">
+                <span id="file-name" class="file-info">No file chosen</span>
+                <button type="submit" class="btn-primary">Deploy to Registry</button>
+            </div>
+        </form>
+
+        <a href="{% url 'question_bank' %}" class="btn-secondary" style="margin-top:24px; display:inline-flex;">← Back to Question Bank</a>
+
+        <div class="table-header" style="margin-top:44px;">Verification Matrix Registry</div>
+        <div class="table-container">
+            {% if test_cases %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Node</th>
+                        <th>Input</th>
+                        <th>Output</th>
+                        <th>Type</th>
+                        <th style="text-align:right;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for tc in test_cases %}
+                    <tr>
+                        <td>#{{ forloop.counter }}</td>
+                        <td><div class="code-block">{{ tc.input_data }}</div></td>
+                        <td><div class="code-block">{{ tc.expected_output }}</div></td>
+                        <td>{% if tc.is_sample %}<span class="badge badge-sample">Public</span>{% else %}<span class="badge badge-hidden">Hidden</span>{% endif %}</td>
+                        <td style="text-align:right;"><a href="{% url 'delete_test_case' tc.id %}" class="btn-purge">Delete</a></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div style="padding:34px; text-align:center; color:#64748b;">No testcases have been deployed yet.</div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

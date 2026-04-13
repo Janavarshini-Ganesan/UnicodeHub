@@ -1,0 +1,479 @@
+{% extends 'base_staff.html' %}
+{% load static %}
+
+{% block content %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Performance Analytics | CodeHub Faculty</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #003366;
+            --bg-light: #f8fafc;
+            --card-bg: #effafe;
+            --border-light: #e2e8f0;
+            --text-main: #1e293b;
+            --text-dim: #64748b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        /*body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            padding: 40px;
+            min-height: 100vh;
+            background-image: radial-gradient(circle at 2px 2px, rgba(255,255,255,0.03) 1px, transparent 0);
+            background-size: 32px 32px;
+        }*/
+
+        
+        /* --- HEADER --- */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            background: white;
+            backdrop-filter: blur(10px);
+            padding: 30px 40px;
+            border-radius: 30px;
+            border: 1px solid var(--border-light);
+        }
+        .header h1 { font-size: 2rem; font-weight: 800; letter-spacing: -1.5px; }
+        .header p { color: var(--primary); font-family: 'Fira Code', monospace; font-size: 0.9rem; margin-top: 5px; }
+
+        .btn-back {
+            background: rgba(255,255,255,0.05);
+            color: var(--text-main);
+            padding: 12px 24px;
+            border-radius: 14px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 0.85rem;
+            border: 1px solid var(--glass-border);
+            transition: 0.3s;
+        }
+        .btn-back:hover { background: rgba(255,255,255,0.1); transform: translateX(-5px); }
+
+        /* --- NAVIGATION CARDS --- */
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        .nav-card {
+            background: white;
+            padding: 30px;
+            border-radius: 30px;
+            border: 1px solid var(--border-light);
+            cursor: pointer;
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            display: flex;
+            flex-direction: column;
+            backdrop-filter: blur(10px);
+        }
+        .nav-card:hover { transform: translateY(-8px); border-color: rgba(255,255,255,0.2); }
+        .nav-card.active { 
+            border-color: var(--primary); 
+            background: rgba(99, 102, 241, 0.1); 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+        
+        .nav-card h3 { font-size: 1.2rem; font-weight: 800; margin-bottom: 8px; }
+        .nav-card p { font-size: 0.85rem; color: var(--text-dim); flex-grow: 1; line-height: 1.5; }
+        .nav-card .icon { font-size: 1.8rem; margin-bottom: 15px; display: block; }
+
+        .btn-dl-excel {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+            text-decoration: none;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: 0.3s;
+        }
+        .dl-lab { background: rgba(16, 185, 129, 0.1); color: var(--emerald); border: 1px solid var(--emerald); }
+        .dl-sem { background: rgba(99, 102, 241, 0.1); color: var(--primary); border: 1px solid var(--primary); }
+        .dl-mod { background: rgba(245, 158, 11, 0.1); color: var(--amber); border: 1px solid var(--amber); }
+        .btn-dl-excel:hover { transform: scale(1.02); filter: brightness(1.2); }
+
+        /* --- CONTENT SECTIONS --- */
+        .view-section { display: none; animation: fadeIn 0.5s ease-out; }
+        .view-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /*.table-container {
+            background: whitesmoke;
+            border-radius: 35px;
+            border: 1px solid var(--glass-border);
+            overflow: hidden;
+            backdrop-filter: blur(15px);
+            box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+        }*/
+        .table-header {
+            padding: 25px 35px;
+            border-bottom: 1px solid var(--glass-border);
+            background: rgba(255,255,255,0.02);
+        }
+        .table-header h2 { font-size: 1.3rem; font-weight: 800; color: var(--text-main); letter-spacing: -0.5px; }
+
+        table { width: 100%; border-collapse: collapse; }
+        th {
+            padding: 20px 25px;
+            text-align: left;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            letter-spacing: 1.5px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+        td {
+            padding: 22px 25px;
+            border-bottom: 1px solid var(--glass-border);
+            font-size: 0.9rem;
+            vertical-align: middle;
+        }
+        tr:hover td { background: rgba(255,255,255,0.01); }
+
+        tr.row-cheat { background: rgba(244, 63, 94, 0.05); }
+        tr.row-cheat td { border-left: 4px solid var(--rose); }
+
+        .score-box {
+            display: inline-block;
+            padding: 6px 12px;
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 10px;
+            font-family: 'Fira Code', monospace;
+            font-weight: 700;
+            color: var(--primary);
+            border: 1px solid var(--glass-border);
+        }
+        
+        .total-pill {
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            box-shadow: 0 0 20px rgba(0,0,0,0.2);
+        }
+        .total-sem { background: rgba(16, 185, 129, 0.1); color: var(--emerald); border: 1px solid var(--emerald); }
+        .total-mod { background: rgba(245, 158, 11, 0.1); color: var(--amber); border: 1px solid var(--amber); }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-size: 0.65rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .badge-done  { background: rgba(16, 185, 129, 0.1); color: var(--emerald); border: 1px solid var(--emerald); }
+        .badge-wait  { background: rgba(255,255,255,0.05); color: var(--text-dim); border: 1px solid var(--glass-border); }
+        .badge-cheat {
+            background: var(--rose);
+            color: white;
+            box-shadow: 0 0 15px rgba(244, 63, 94, 0.4);
+            animation: pulse-red 2s infinite;
+        }
+
+        @keyframes pulse-red { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+
+        /* --- OVERRIDE BUTTON --- */
+        .btn-reopen {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: var(--amber);
+            color: var(--bg-dark);
+            border-radius: 10px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-decoration: none;
+            transition: 0.3s;
+            cursor: pointer;
+            border: none;
+            margin-top: 10px;
+        }
+        .btn-reopen:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(245, 158, 11, 0.3); }
+
+        /* --- MODAL --- */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.85);
+            backdrop-filter: blur(10px);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-backdrop.open { display: flex; }
+
+        .modal {
+            background: var(--card-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 35px;
+            padding: 50px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 50px 100px rgba(0,0,0,0.8);
+            text-align: center;
+        }
+        .modal-icon { font-size: 3rem; margin-bottom: 20px; display: block; }
+        .modal h3 { font-size: 1.8rem; font-weight: 800; margin-bottom: 10px; }
+        
+        .modal-student-info {
+            background: rgba(0,0,0,0.3);
+            padding: 20px;
+            border-radius: 20px;
+            margin: 25px 0;
+            border: 1px solid var(--glass-border);
+        }
+        .modal-student-info strong { font-size: 1.2rem; display: block; color: var(--primary); }
+        .modal-student-info span { font-family: 'Fira Code', monospace; color: var(--text-dim); }
+
+        .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 30px; }
+        .btn-modal-cancel { background: transparent; color: var(--text-dim); border: 1px solid var(--glass-border); padding: 15px; border-radius: 16px; font-weight: 700; cursor: pointer; }
+        .btn-modal-confirm { background: var(--amber); color: var(--bg-dark); border: none; padding: 15px; border-radius: 16px; font-weight: 800; text-decoration: none; }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: var(--primary);
+            color: white;
+            padding: 16px 32px;
+            border-radius: 20px;
+            font-weight: 800;
+            box-shadow: 0 20px 40px rgba(99, 102, 241, 0.4);
+            z-index: 100000;
+            transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+    </style>
+
+    <!-- ── REOPEN CONFIRM MODAL ── -->
+    <div class="modal-backdrop" id="reopen-modal">
+        <div class="modal">
+            <span class="modal-icon">🔓</span>
+            <h3>Security Override</h3>
+            <p style="color: var(--text-dim);">Restore examination access and clear malpractice flags for:</p>
+
+            <div class="modal-student-info">
+                <strong id="modal-student-name">—</strong>
+                <span id="modal-student-reg">—</span>
+            </div>
+
+            <p style="font-size: 0.8rem; color: var(--amber); font-weight: 600;">[!] Action will append a 30-minute window to session.</p>
+
+            <div class="modal-actions">
+                <button class="btn-modal-cancel" onclick="closeModal()">Abort</button>
+                <a href="#" id="modal-confirm-link" class="btn-modal-confirm">Confirm Override</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">SYSTEM: Session Re-initialized Successfully</div>
+
+    <!-- Header -->
+    <div class="header">
+        <div>
+            <p>ANALYTICS ENGINE v2.0</p>
+            <h1>Performance Command</h1>
+        </div>
+        <a href="{% url 'staff_dashboard' %}" class="btn-back">← Return to Center</a>
+    </div>
+
+    <!-- Navigation Grid -->
+    <div class="nav-grid">
+        <div class="nav-card active" id="card-lab" onclick="switchTab('lab-view', 'card-lab')">
+            <span class="icon">🧪</span>
+            <h3>Lab CIAs</h3>
+            <p>Continuous internal assessment logs for programming modules.</p>
+            <a href="{% url 'export_results' category='lab' %}" class="btn-dl-excel dl-lab" onclick="event.stopPropagation();">Export .XLSX</a>
+        </div>
+        <div class="nav-card" id="card-sem" onclick="switchTab('sem-view', 'card-sem')">
+            <span class="icon">⚡</span>
+            <h3>Semester Exam</h3>
+            <p>Final randomized evaluation data (100 Mark Scale).</p>
+            <a href="{% url 'export_results' category='sem' %}" class="btn-dl-excel dl-sem" onclick="event.stopPropagation();">Export .XLSX</a>
+        </div>
+        <div class="nav-card" id="card-mod" onclick="switchTab('mod-view', 'card-mod')">
+            <span class="icon">🎯</span>
+            <h3>Model Exam</h3>
+            <p>Preparatory simulation performance metrics.</p>
+            <a href="{% url 'export_results' category='mod' %}" class="btn-dl-excel dl-mod" onclick="event.stopPropagation();">Export .XLSX</a>
+        </div>
+    </div>
+
+    <!-- ── 1. LAB VIEW ── -->
+    <section id="lab-view" class="view-section active">
+        <div class="table-container">
+            <div class="table-header"><h2>Laboratory CIA Registry</h2></div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Identity Code</th>
+                        <th>Student Node</th>
+                        {% for q in lab_qs %}
+                        <th style="text-align:center;">{{ q.title }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for data in results_data %}
+                    <tr>
+                        <td><code style="color:var(--primary);font-weight:700;">{{ data.student.reg_no }}</code></td>
+                        <td><strong style="font-size: 1rem;">{{ data.student.name }}</strong></td>
+                        {% for score in data.lab_scores %}
+                        <td style="text-align:center;"><span class="score-box">{{ score }}</span></td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ── 2. SEMESTER VIEW ── -->
+    <section id="sem-view" class="view-section">
+        <div class="table-container">
+            <div class="table-header"><h2>Semester Protocol Records</h2></div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID Code</th>
+                        <th>Student Node</th>
+                        <th>Deployment Set</th>
+                        <th>Raw Logic Scores</th>
+                        <th>Total Index</th>
+                        <th>Status / Override</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for data in results_data %}
+                    <tr class="{% if data.sem_malpractice %}row-cheat{% endif %}">
+                        <td><code>{{ data.student.reg_no }}</code></td>
+                        <td><strong>{{ data.student.name }}</strong></td>
+                        <td>
+                            <div style="font-size:0.75rem; color: var(--text-dim);">
+                                01. {{ data.sem_q1.title|default:"Pending" }}<br>
+                                02. {{ data.sem_q2.title|default:"Pending" }}
+                            </div>
+                        </td>
+                        <td>
+                            <div style="font-family: 'Fira Code'; font-size: 0.8rem;">
+                                S1: <span style="color: var(--primary);">{{ data.sem_q1.score|default:"0" }}</span><br>
+                                S2: <span style="color: var(--primary);">{{ data.sem_q2.score|default:"0" }}</span>
+                            </div>
+                        </td>
+                        <td><span class="total-pill total-sem">{{ data.sem_total|default:"0" }} / 100</span></td>
+                        <td>
+                            <div class="status-cell">
+                                {% if data.sem_malpractice %}
+                                    <span class="badge badge-cheat">Malpractice</span>
+                                    <button class="btn-reopen" onclick="openModal('{{ data.student.name|escapejs }}', '{{ data.student.reg_no|escapejs }}', '{% url 'reset_exam_session' data.sem_session_id %}')">🔓 Override</button>
+                                {% elif data.sem_completed %}
+                                    <span class="badge badge-done">Validated</span>
+                                {% else %}
+                                    <span class="badge badge-wait">Active</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ── 3. MODEL VIEW ── -->
+    <section id="mod-view" class="view-section">
+        <div class="table-container">
+            <div class="table-header"><h2>Model Simulation Registry</h2></div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID Code</th>
+                        <th>Student Node</th>
+                        <th>Deployment Set</th>
+                        <th>Raw Logic Scores</th>
+                        <th>Total Index</th>
+                        <th>Status / Override</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for data in results_data %}
+                    <tr class="{% if data.mod_malpractice %}row-cheat{% endif %}">
+                        <td><code>{{ data.student.reg_no }}</code></td>
+                        <td><strong>{{ data.student.name }}</strong></td>
+                        <td>
+                            <div style="font-size:0.75rem; color: var(--text-dim);">
+                                01. {{ data.mod_q1.title|default:"Pending" }}<br>
+                                02. {{ data.mod_q2.title|default:"Pending" }}
+                            </div>
+                        </td>
+                        <td>
+                            <div style="font-family: 'Fira Code'; font-size: 0.8rem;">
+                                S1: <span style="color: var(--amber);">{{ data.mod_q1.score|default:"0" }}</span><br>
+                                S2: <span style="color: var(--amber);">{{ data.mod_q2.score|default:"0" }}</span>
+                            </div>
+                        </td>
+                        <td><span class="total-pill total-mod">{{ data.mod_total|default:"0" }} / 100</span></td>
+                        <td>
+                            <div class="status-cell">
+                                {% if data.mod_malpractice %}
+                                    <span class="badge badge-cheat">Malpractice</span>
+                                    <button class="btn-reopen" onclick="openModal('{{ data.student.name|escapejs }}', '{{ data.student.reg_no|escapejs }}', '{% url 'reset_exam_session' data.mod_session_id %}')">🔓 Override</button>
+                                {% elif data.mod_completed %}
+                                    <span class="badge badge-done">Validated</span>
+                                {% else %}
+                                    <span class="badge badge-wait">Active</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <script>
+        function switchTab(viewId, cardId) {
+            document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-card').forEach(c => c.classList.remove('active'));
+            document.getElementById(viewId).classList.add('active');
+            document.getElementById(cardId).classList.add('active');
+        }
+
+        function openModal(studentName, regNo, reopenUrl) {
+            document.getElementById('modal-student-name').textContent = studentName;
+            document.getElementById('modal-student-reg').textContent  = regNo;
+            document.getElementById('modal-confirm-link').href        = reopenUrl;
+            document.getElementById('reopen-modal').classList.add('open');
+        }
+
+        function closeModal() {
+            document.getElementById('reopen-modal').classList.remove('open');
+        }
+
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('reopened') === '1') {
+            const toast = document.getElementById('toast');
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 4000);
+            history.replaceState(null, '', window.location.pathname);
+        }
+    </script>
+{% endblock %}

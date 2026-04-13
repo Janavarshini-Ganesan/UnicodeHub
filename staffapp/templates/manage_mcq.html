@@ -1,0 +1,310 @@
+{% extends 'base_staff.html' %}
+{% load static %}
+
+{% block content %}
+
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+
+    <style>/* MCQ PAGE ONLY */
+
+/* HEADER */
+.header-area {
+    background: white;
+    padding: 30px;
+    border-radius: 20px;
+    border: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+/* CARD */
+.studio-card {
+    background: #effafe;
+    padding: 25px;
+    border-radius: 20px;
+    border: 1px solid #e2e8f0;
+    margin-bottom: 30px;
+}
+
+/* FORM GRID */
+.mcq-form-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr auto;
+    gap: 15px;
+    align-items: end;
+}
+
+.form-input {
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    width:100%;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.form-group label {
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+/* BUTTON */
+.btn-create {
+    background: #003366;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    height: 40px;
+    padding: 0 20px;
+    align-self: end;
+}
+
+/* TABLE */
+.registry-card {
+    background: #effafe;
+    border-radius: 20px;
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+    margin-bottom: 30px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th {
+    background: #003366;
+    color: white;
+    padding: 15px;
+}
+
+td {
+    padding: 20px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+/* FILTER */
+.filter-panel {
+    background: #effafe;
+    padding: 20px;
+    border-radius: 16px;
+    border: 1px solid #e2e8f0;
+    display: flex;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.filter-select {
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+}
+
+/* BADGES */
+.cat-badge {
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 0.7rem;
+}
+
+.badge-ready { background: #d1fae5; color: #10b981; }
+.badge-wait  { background: #fef3c7; color: #f59e0b; }
+.badge-fail  { background: #fee2e2; color: #ef4444; }
+
+/* BUTTONS */
+.sub-btn {
+    background: #10b981;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 8px;
+    text-decoration: none;
+}
+
+.action-link {
+    color: #003366;
+    margin-right: 10px;
+}
+
+.action-link.delete {
+    color: #ef4444;
+}
+
+
+</style>
+
+
+
+        
+        <div class="header-area">
+            <div>
+                <p style="color: var(--primary); font-weight: 800; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 2px;">Objective Node</p>
+                <h2>MCQ Management Studio</h2>
+            </div>
+            <div style="background: rgba(99, 102, 241, 0.1); color: var(--primary); padding: 12px 24px; border-radius: 16px; font-weight: 800; border: 1px solid var(--primary-glow);">
+                {{ mcq_sets.count }} Active Allocations
+            </div>
+            
+        </div>
+
+        <!-- Create MCQ Form -->
+        <div class="studio-card">
+            <h3>Initialize New MCQ Deployment</h3>
+            <form method="POST" action="{% url 'add_mcq_set' %}" class="mcq-form-grid">
+                {% csrf_token %}
+                <div class="form-group">
+                    <label>Set Title</label>
+                    <input type="text" name="title" class="form-input" placeholder="e.g. Data Structures MCQ" required>
+                </div>
+                <div class="form-group">
+                    <label>Target Year</label>
+                    <input type="number" name="target_year" class="form-input" placeholder="2" required>
+                </div>
+                <div class="form-group">
+                    <label>Batch</label>
+                    <input type="text" name="target_batch" class="form-input" placeholder="2022-26" required>
+                </div>
+                <div class="form-group">
+                    <label>Section</label>
+                    <input type="text" name="target_section" class="form-input" placeholder="A" required>
+                </div>
+                <button type="submit" class="btn-create">Deploy Set</button>
+            </form>
+        </div>
+
+        <div class="section-title">Active MCQ Repositories</div>
+        <div class="registry-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Assessment Name</th>
+                        <th>Deployment target</th>
+                        <th>Logic Progress</th>
+                        <th>Status</th>
+                        <th>Operations</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for set in mcq_sets %}
+                    <tr>
+                        <td>
+                            <strong style="color: var(--primary);">#</strong> {{ set.title }}<br>
+                            <small style="color: var(--text-dim); font-family: 'Fira Code';">REF_{{ set.id }}</small>
+                        </td>
+                        <td>
+                            <span style="color: var(--text-main); font-weight: 700;">Year {{ set.target_year }}</span><br>
+                            <small style="color: var(--text-dim);">Batch {{ set.target_batch }} | Sec {{ set.target_section }}</small>
+                        </td>
+                        <td style="width: 220px;">
+                            <div style="display: flex; justify-content: space-between; font-weight: 800; font-size: 0.65rem; color: var(--text-dim); text-transform: uppercase;">
+                                <span>{{ set.questions.count }} / 10 Items</span>
+                                <span>{% widthratio set.questions.count 1 10 %}%</span>
+                            </div>
+                            <div class="progress-bar-bg">
+                                <div class="progress-fill" style="width: {% widthratio set.questions.count 1 10 %}%"></div>
+                            </div>
+                        </td>
+                        <td>
+                            {% if set.questions.count == 10 %}
+                                <span class="cat-badge badge-ready">Ready</span>
+                            {% else %}
+                                <span class="cat-badge badge-wait">Building</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 12px; align-items: center;">
+                                <a href="{% url 'manage_mcq_questions' set.id %}" class="sub-btn">Manage Logic</a>
+                                <a href="{% url 'edit_mcq_set' set.id %}" class="action-link">✏️</a>
+                                <a href="{% url 'delete_mcq_set' set.id %}" class="action-link delete" onclick="return confirm('Terminate this MCQ repository?')">🗑️</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" style="text-align: center; padding: 60px; color: var(--text-dim);">No MCQ nodes initialized in this sector.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="section-title">Student Performance Analytics</div>
+
+        <form method="GET" action="" class="filter-panel">
+            <div class="filter-group">
+                <label>Target Year</label>
+                <select name="year" class="filter-select">
+                    <option value="">All Years</option>
+                    {% for yr in year_choices %}
+                        <option value="{{ yr }}" {% if f_year == yr|stringformat:"s" %}selected{% endif %}>Year {{ yr }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Batch</label>
+                <select name="batch" class="filter-select">
+                    <option value="">All Batches</option>
+                    {% for b in batch_choices %}
+                        <option value="{{ b }}" {% if f_batch == b %}selected{% endif %}>{{ b }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Section</label>
+                <select name="section" class="filter-select">
+                    <option value="">All Sections</option>
+                    {% for sec in section_choices %}
+                        <option value="{{ sec }}" {% if f_section == sec %}selected{% endif %}>Sec {{ sec }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn-filter">Apply Filter</button>
+            <a href="{% url 'manage_mcq' %}" class="btn-reset">Reset</a>
+        </form>
+
+        <div class="registry-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Node Name</th>
+                        <th>Identifier</th>
+                        <th>Target Deployment</th>
+                        <th>Assessment</th>
+                        <th>Score</th>
+                        <th>Result</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sub in all_submissions %}
+                    <tr>
+                        <td><strong>{{ sub.student.name }}</strong></td>
+                        <td><code style="color: var(--primary); font-weight: 700; font-family: 'Fira Code';">{{ sub.student.reg_no }}</code></td>
+                        <td>
+                            <span style="font-weight: 700;">Year {{ sub.student.year }}</span><br>
+                            <small style="color: var(--text-dim);">Batch {{ sub.student.batch }} | Sec {{ sub.student.section }}</small>
+                        </td>
+                        <td><span style="color: var(--text-dim);">{{ sub.mcq_set.title }}</span></td>
+                        <td><span class="score-pill">{{ sub.score }} / {{ sub.total_questions }}</span></td>
+                        <td>
+                            {% if sub.score >= 5 %}
+                                <span class="cat-badge badge-ready">Passed</span>
+                            {% else %}
+                                <span class="cat-badge badge-fail">Failed</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" style="text-align: center; padding: 60px; color: var(--text-dim);">
+                            No submission data detected for current filter parameters.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+{% endblock %}

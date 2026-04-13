@@ -1,0 +1,350 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeHub | The Developer Ecosystem</title>
+    
+    <!-- Premium Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&family=Fira+Code:wght@500&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #a855f7;
+            --dark-bg: #0f172a;
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --glass: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: url("{% static 'images/college.jpg' %}") no-repeat center center/cover;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        body::before{
+            content:"";
+            position:fixed;
+            top:0;
+            left:0;
+            width:100%;
+            height:100%;
+            background: rgba(72, 68, 68, 0.6);
+            z-index:-1;
+        }
+
+        
+
+        /* --- Intro / Hero Section --- */
+        .hero-section {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .hero-tag {
+            background: var(--glass);
+            padding: 8px 16px;
+            border-radius: 100px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+            border: 1px solid rgba(255,255,255,0.2);
+            margin-bottom: 24px;
+            text-transform: uppercase;
+            backdrop-filter: blur(10px);
+        }
+
+        .hero-section h1 {
+            font-size: clamp(3rem, 8vw, 5rem);
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            background: linear-gradient(to right, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-section p {
+            font-size: 1.2rem;
+            color: #94a3b8;
+            max-width: 600px;
+            margin-bottom: 40px;
+        }
+
+        .cta-group {
+            display: flex;
+            gap: 20px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            padding: 16px 32px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 700;
+            transition: 0.3s;
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-outline {
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            padding: 16px 32px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 700;
+            transition: 0.3s;
+        }
+
+        .btn-primary:hover { transform: translateY(-3px); background: var(--primary-dark); }
+        .btn-outline:hover { background: var(--glass); }
+
+        /* --- Admin Portal Section --- */
+        .portal-container {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .hub-wrapper {
+            display: flex;
+            background: var(--card-bg);
+            width: 1000px;
+            min-height: 600px;
+            border-radius: 40px;
+            box-shadow: 0 50px 100px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            color: var(--text-main);
+        }
+
+        /* Side Panel */
+        .hub-side-panel {
+            flex: 1;
+            background: linear-gradient(135deg, #4f46e5 0%, #003366 100%);
+            padding: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            color: white;
+            position: relative;
+        }
+
+        .hub-side-panel::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url('https://www.transparenttextures.com/patterns/cubes.png');
+            opacity: 0.1;
+        }
+
+        .brand-logo {
+            font-family: 'Fira Code', monospace;
+            font-size: 2rem;
+            font-weight: 800;
+            z-index: 1;
+        }
+
+        .side-content { z-index: 1; }
+        .side-content h2 { font-size: 2.5rem; margin-bottom: 15px; }
+
+        /* Form Side */
+        .hub-form-panel {
+            flex: 1.2;
+            padding: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .form-header h3 { font-size: 1.8rem; font-weight: 800; margin-bottom: 8px; }
+        .form-header p { color: var(--text-muted); margin-bottom: 30px; }
+
+        /* Django Form Inputs */
+        form p { margin-bottom: 20px; }
+        label { display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 8px; color: var(--text-main); }
+        
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            font-family: inherit;
+            transition: 0.3s;
+            background: #f8fafc;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+            background: white;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 18px;
+            background: var(--dark-bg);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn-submit:hover {
+            background: var(--primary-dark);
+            transform: scale(1.02);
+        }
+
+        /* Portal Switcher */
+        .portal-switcher {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .portal-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .portal-card {
+            text-decoration: none;
+            padding: 15px;
+            border-radius: 16px;
+            background: #f1f5f9;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: 0.3s;
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        .portal-card:hover {
+            background: white;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            transform: translateY(-2px);
+        }
+
+        .icon-box {
+            font-size: 1.2rem;
+            background: white;
+            padding: 8px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .logo-img{
+            height:70px;
+            width:auto;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .hub-wrapper { flex-direction: column; width: 95%; height: auto; }
+            .hero-section h1 { font-size: 3rem; }
+            .hub-side-panel { padding: 40px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-glow"></div>
+
+    
+    <!-- 2. Admin Portal Section -->
+    <section id="admin-portal" class="portal-container">
+        <div class="hub-wrapper">
+            <!-- Visual Side -->
+            <div class="hub-side-panel">
+
+                <!-- Logos Section -->
+                <div class="brand-logo" style="display:flex; align-items:center; gap:15px;">
+                    
+                    <!-- College Logo -->
+                    <img src="{% static 'images/logo.png' %}" 
+                        alt="College Logo" 
+                        class="logo-img">
+
+                    <!-- Project Logo -->
+                    <img src="{% static 'images/uni.png' %}" 
+                        alt="UnicodeHub Logo" 
+                        class="logo-img">
+
+                    
+
+                </div>
+
+                <!-- Content -->
+                <div class="side-content">
+                    <h2>Secure Coding<br>Management</h2>
+
+                    <p>
+                        UnicodeHub is a secure proctored coding platform developed for academic 
+                        environments. It enables administrators to monitor coding assessments, 
+                        manage users, and ensure integrity during programming evaluations within 
+                        the institutional ecosystem.
+                    </p>
+                </div>
+
+                <!-- Footer -->
+                <div class="side-footer">
+                    <small>
+                        © 2026 UnicodeHub, Developed for Academic Deployment
+                    </small>
+                </div>
+
+            </div>
+
+            <!-- Form Side -->
+            <div class="hub-form-panel">
+                <div class="form-header">
+                    <h3>Login</h3>
+                    <p>Authenticated access required for this zone.</p>
+                </div>
+
+                {% if error %}
+                <div style="background: #fee2e2; color: #b91c1c; padding: 15px; border-radius: 12px; margin-bottom: 20px; font-size: 0.9rem; font-weight: 600;">
+                    {{ error }}
+                </div>
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form.as_p }}
+                    <button type="submit" class="btn-submit">Initialize Dashboard</button>
+                </form>
+
+                
+            </div>
+        </div>
+    </section>
+
+</body>
+</html>

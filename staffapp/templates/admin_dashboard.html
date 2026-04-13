@@ -1,0 +1,33 @@
+﻿{% extends "base_admin.html" %}
+{% block title %}Command Center | Midnight Command{% endblock %}
+{% block nav_dashboard %}active{% endblock %}
+{% block page_header %}Command Center{% endblock %}
+{% block page_subtitle %}Monitor active staff and student nodes from a unified control surface.{% endblock %}
+{% block content %}
+<div class="content-card" style="display:grid; gap:20px;">
+    <div style="display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap;">
+        <div>
+            <span class="badge badge-primary">System Status</span>
+            <h2 style="margin: 16px 0 8px;">Operational</h2>
+            <p style="margin:0; color: var(--text-muted);">The command module is ready. Use the panels below to access registries.</p>
+        </div>
+        <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+            <a href="{% url 'staff_list' %}" class="btn-primary"><i class="fas fa-user-tie"></i> Staff Registry</a>
+            <a href="{% url 'student_list' %}" class="btn-secondary"><i class="fas fa-user-graduate"></i> Student Registry</a>
+        </div>
+    </div>
+</div>
+
+<div class="form-card" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap:20px;">
+    <div class="content-card">
+        <span class="badge badge-primary">Staff Nodes</span>
+        <h2 style="margin: 18px 0 8px;">{{ staff_list.count }}</h2>
+        <p style="margin:0; color: var(--text-muted);">Verified faculty profiles currently registered.</p>
+    </div>
+    <div class="content-card">
+        <span class="badge badge-primary">Student Nodes</span>
+        <h2 style="margin: 18px 0 8px;">{{ student_list.count }}</h2>
+        <p style="margin:0; color: var(--text-muted);">Active student records currently managed.</p>
+    </div>
+</div>
+{% endblock %}

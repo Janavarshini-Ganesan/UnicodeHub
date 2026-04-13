@@ -1,0 +1,70 @@
+﻿{% extends "base_admin.html" %}
+{% block title %}Class Deployment | {{ staff.full_name }}{% endblock %}
+{% block page_header %}Manage Assignments{% endblock %}
+{% block page_subtitle %}Deploy and review class assignments for {{ staff.full_name }}.{% endblock %}
+{% block page_actions %}
+<a href="{% url 'staff_list' %}" class="btn-secondary"><i class="fas fa-arrow-left"></i> Back to Staff</a>
+{% endblock %}
+{% block content %}
+<div class="form-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px;">
+        <div>
+            <span class="badge badge-primary">Staff Node</span>
+            <h2 style="margin: 16px 0 8px;">{{ staff.full_name }}</h2>
+            <p style="margin:0; color: var(--text-muted);">Department: {{ staff.department }}</p>
+        </div>
+        <span class="badge badge-muted">Active</span>
+    </div>
+
+    <div style="margin-top: 28px;">
+        <div class="badge badge-muted" style="padding: 10px 14px;">Deploy New Assignment</div>
+        <form method="post" style="display:grid; gap:18px; margin-top:18px;">
+            {% csrf_token %}
+            <div class="form-grid form-grid-3">
+                <div class="form-field">
+                    <label>Academic Year</label>
+                    {{ form.assigned_year }}
+                </div>
+                <div class="form-field">
+                    <label>Batch Name</label>
+                    {{ form.assigned_batch }}
+                </div>
+                <div class="form-field">
+                    <label>Section</label>
+                    {{ form.assigned_section }}
+                </div>
+            </div>
+            <button type="submit" class="btn-primary">Deploy Class</button>
+        </form>
+    </div>
+</div>
+
+<div class="table-card">
+    <table>
+        <thead>
+            <tr>
+                <th>Academic Year</th>
+                <th>Batch</th>
+                <th>Section</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for a in assignments %}
+            <tr>
+                <td data-label="Academic Year">{{ a.assigned_year }}</td>
+                <td data-label="Batch">{{ a.assigned_batch }}</td>
+                <td data-label="Section">{{ a.assigned_section }}</td>
+                <td data-label="Action">
+                    <a href="{% url 'delete_assignment' a.id %}" class="btn-secondary" style="color:#E11D48;">Delete</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4" style="text-align:center; padding: 36px 18px; color: var(--text-muted);">No assignments deployed for this staff node.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

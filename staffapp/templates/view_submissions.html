@@ -1,0 +1,67 @@
+<!-- view_submissions.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Submission Logs | CodeHub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Fira+Code:wght@500&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #10b981; --bg: #020617; --card: rgba(30, 41, 59, 0.5); --text: #f8fafc; --glass-border: rgba(255, 255, 255, 0.08); }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg); color: var(--text); padding: 40px; background-image: radial-gradient(circle at 2px 2px, rgba(255,255,255,0.03) 1px, transparent 0); background-size: 32px 32px; }
+        .container { max-width: 1100px; margin: 0 auto; }
+        .back-btn { color: #94a3b8; text-decoration: none; font-weight: 700; margin-bottom: 30px; display: inline-block; transition: 0.3s; }
+        .back-btn:hover { color: var(--primary); transform: translateX(-5px); }
+        .header { margin-bottom: 40px; border-bottom: 1px solid var(--glass-border); padding-bottom: 20px; }
+        .header h1 { font-size: 2.2rem; letter-spacing: -1px; margin-top: 10px; }
+        .registry-card { background: var(--card); border-radius: 30px; border: 1px solid var(--glass-border); overflow: hidden; backdrop-filter: blur(10px); }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 20px 30px; background: rgba(255,255,255,0.02); color: #94a3b8; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px; }
+        td { padding: 20px 30px; border-bottom: 1px solid var(--glass-border); }
+        .reg-no { font-family: 'Fira Code', monospace; color: var(--primary); font-weight: 700; }
+        .score-badge { background: rgba(16, 185, 129, 0.1); color: var(--primary); padding: 4px 12px; border-radius: 8px; font-weight: 800; border: 1px solid var(--primary); }
+        .status-text { font-weight: 700; text-transform: uppercase; font-size: 0.75rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="{% url 'staff_dashboard' %}" class="back-btn">← Back to Command Center</a>
+        
+        <div class="header">
+            <p style="color: var(--primary); font-weight: 800; letter-spacing: 2px;">SUBMISSION LOGS</p>
+            <h1>{{ question.title }}</h1>
+            <p style="color: #94a3b8;">Deployment: Batch {{ question.target_batch }} | Year {{ question.target_year }}</p>
+        </div>
+
+        <div class="registry-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Student Identity</th>
+                        <th>Registration No</th>
+                        <th>Score Obtained</th>
+                        <th>Execution Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sub in submissions %}
+                    <tr>
+                        <td><b>{{ sub.student.name }}</b></td>
+                        <td class="reg-no">{{ sub.student.reg_no }}</td>
+                        <td><span class="score-badge">{{ sub.score }} / {{ question.max_marks }}</span></td>
+                        <td>
+                            <span class="status-text" style="color: {% if sub.status == 'Passed' %}#10b981{% else %}#f87171{% endif %};">
+                                {{ sub.status }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: 50px; color: #94a3b8;">No execution logs found for this challenge.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>
